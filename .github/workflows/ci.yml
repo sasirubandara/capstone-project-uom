@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Tests and engineering checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Proxy regression tests
+        run: node --test scripts/npm.test.cjs
+
+      - name: Install and verify backend dependencies
+        run: |
+          node scripts/npm.cjs ci
+          node scripts/npm.cjs ls --all > /dev/null
+          node scripts/npm.cjs audit --audit-level=low
+
+      - name: API tests
+        run: node scripts/npm.cjs test
+
+      - name: Install and verify frontend dependencies
+        working-directory: frontend
+        run: |
+          node ../scripts/npm.cjs ci
+          node ../scripts/npm.cjs ls --all > /dev/null
+          node ../scripts/npm.cjs audit --audit-level=low
+
+      - name: ESLint and TypeScript
+        working-directory: frontend
+        run: node ../scripts/npm.cjs run lint
+
+      - name: Angular unit tests
+        working-directory: frontend
+        run: node ../scripts/npm.cjs test
+
+      - name: Production build
+        working-directory: frontend
+        run: node ../scripts/npm.cjs run build -- --configuration production
+
+      - name: Install Chromium and system dependencies
+        working-directory: frontend
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Playwright browser tests
+        working-directory: frontend
+        run: node ../scripts/npm.cjs run e2e

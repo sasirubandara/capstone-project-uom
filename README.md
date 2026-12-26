@@ -1,5 +1,7 @@
 # School Information System
 
+[![CI](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml)
+
 **University of Moratuwa · Trainee Full-Stack Developer Programme · 2026 portfolio edition**
 
 A school administrator can search for teachers and students by name, add records, update details and remove entries. The Angular client calls an Express API that stores records in SQLite through Knex.
@@ -57,6 +59,8 @@ Open [Teachers](http://localhost:4200/) or [Students](http://localhost:4200/stud
 The tables estimate birth year from the browser's current year and the recorded age. Since the database stores no birthday, the estimate can differ by a year even when the age is up to date.
 
 ## Tests
+
+[GitHub Actions](.github/workflows/ci.yml) runs on pushes and pull requests. It checks both dependency trees, runs npm audits, lint and type checks, builds the production client and runs 33 tests (3 proxy, 11 API, 11 Angular and 8 Chromium). You can also start a run from the Actions tab.
 
 Run `npm test` in the project root for the [API tests](backend/test/test.js). Node's test runner and Supertest exercise the Express routes against an in-memory database.
 
