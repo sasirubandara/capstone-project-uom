@@ -1,0 +1,21 @@
+<div class="navbar-container">
+    <div class="logo-container">
+        <strong style="color: white">School Records</strong>
+    </div>
+  
+    <div class="links-container">
+        <a routerLink="" [ngClass]="{bold : title=='Teachers'}">Teachers</a>
+        <p>|</p>
+        <a routerLink="student" [ngClass]="{bold : title=='Students'}">Students</a>
+    </div>
+    <div class="blank-space"></div>
+</div>
+<div class="info-container">
+    <div class="logo-container">
+        <p class="info-text">{{title}}</p>
+    </div>
+    <div class="blank-space"></div>
+    <div class="links-container">
+    </div>
+
+</div>
