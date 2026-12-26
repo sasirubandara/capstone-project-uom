@@ -10,6 +10,23 @@ A school administrator can search for teachers and students by name, add records
 
 Use Node.js 24 and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication.
 
+### Managed workspaces
+
+If the host injects `npm_config_http_proxy` or `NPM_CONFIG_HTTP_PROXY`, npm can warn before it starts a package script. Use the checked-in launcher from the project root, including after a restart.
+
+```sh
+node scripts/npm.cjs ci
+node scripts/npm.cjs --prefix frontend ci
+node scripts/npm.cjs --prefix frontend exec -- playwright install chromium
+node scripts/check.cjs
+```
+
+The launcher keeps an existing npm proxy or translates the unsupported alias into `npm_config_proxy` for the child process. It leaves the parent shell and npm warning level unchanged. Direct `npm` commands still use the host settings.
+
+The check command reinstalls both dependency trees, audits them and runs API tests, frontend lint, type checking, unit tests, the production build and browser tests. Install Chromium once or set `CHROMIUM_PATH` to a local Chromium executable. Run `node --test scripts/npm.test.cjs` to verify the proxy handling independently.
+
+### Standard local setup
+
 From the project root, install the backend and prepare the sample database.
 
 ```sh

@@ -1,5 +1,10 @@
 const { defineConfig } = require('@playwright/test');
 
+// Playwright forces color in workers. Use a single color setting for its child processes.
+if (process.env.NO_COLOR) {
+  delete process.env.NO_COLOR;
+  process.env.FORCE_COLOR = "0";
+}
 module.exports = defineConfig({
   testDir: './test',
   workers: 1, // All scenarios share the in-memory test database.
