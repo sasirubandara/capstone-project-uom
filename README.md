@@ -4,40 +4,44 @@
 
 **University of Moratuwa · Trainee Full-Stack Developer Programme · 2026 portfolio edition**
 
-A school administrator can search for teachers and students by name, add records, update details and remove entries. The Angular client calls an Express API that stores records in SQLite through Knex.
+Manage student and teacher records in a full-stack school directory. Search by name, add a record, edit details and delete entries. Student records also track hometowns.
+
+**Angular 21 · TypeScript · Node.js 24 · Express 5 · Knex · SQLite**
+
+[33 passing tests](https://github.com/sasirubandara/capstone-project-uom/actions/runs/51960915791) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
 
 **Capstone implementation by [Sasiru Bandara](https://github.com/sasirubandara)** · [OpenUOM starter project and tasks](https://github.com/OpenUOM/Capstone-Project-Tasks) · [Course notes](docs/README.md)
+
+## Testing and continuous integration
+
+All **33 tests passed** in [CI run #1](https://github.com/sasirubandara/capstone-project-uom/actions/runs/51960915791). The badge above shows the latest status on `main`.
+
+| Suite | Passed | What it checks |
+| --- | ---: | --- |
+| [API](backend/test/test.js) | 11 | Node's test runner and Supertest exercise record operations and lookups against in-memory SQLite. |
+| [Angular](frontend/src/app) | 11 | Vitest checks components, the router outlet and the HTTP service. |
+| [Browser](frontend/test/records.spec.js) | 8 | Playwright adds, edits, deletes and searches both record types in Chromium. |
+| [Proxy](scripts/npm.test.cjs) | 3 | The npm launcher preserves existing settings and translates unsupported proxy aliases. |
+
+GitHub Actions runs on pushes and pull requests. You can also [start a run manually](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml). Each run installs both locked dependency trees, checks them with `npm ls --all`, runs `npm audit` at the low severity threshold, checks ESLint and TypeScript, and builds the production client.
+
+The workflow uses Ubuntu 24.04 and Node.js 24 with read-only repository access. Both actions are pinned to commit hashes. The npm cache key includes both lockfiles.
 
 ## Try it locally
 
 Use Node.js 24 and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication.
 
-### Managed workspaces
+**First run only** — `npm run db` deletes and recreates `db.sqlite` with sample data. Skip it on later starts to keep your changes.
 
-If the host injects `npm_config_http_proxy` or `NPM_CONFIG_HTTP_PROXY`, npm can warn before it starts a package script. Use the checked-in launcher from the project root, including after a restart.
-
-```sh
-node scripts/npm.cjs ci
-node scripts/npm.cjs --prefix frontend ci
-node scripts/npm.cjs --prefix frontend exec -- playwright install chromium
-node scripts/check.cjs
-```
-
-The launcher keeps an existing npm proxy or translates the unsupported alias into `npm_config_proxy` for the child process. It leaves the parent shell and npm warning level unchanged. Direct `npm` commands still use the host settings.
-
-The check command reinstalls both dependency trees, audits them and runs API tests, frontend lint, type checking, unit tests, the production build and browser tests. Install Chromium once or set `CHROMIUM_PATH` to a local Chromium executable. Run `node --test scripts/npm.test.cjs` to verify the proxy handling independently.
-
-### Standard local setup
-
-From the project root, install the backend and prepare the sample database.
+In the first terminal, clone the project and start the API.
 
 ```sh
+git clone https://github.com/sasirubandara/capstone-project-uom.git
+cd capstone-project-uom
 npm ci
 npm run db
 npm start
 ```
-
-**Running `npm run db` deletes and recreates `db.sqlite`.** Skip this step on later starts to keep your changes.
 
 Open a second terminal in the project root.
 
@@ -58,23 +62,37 @@ Open [Teachers](http://localhost:4200/) or [Students](http://localhost:4200/stud
 
 The tables estimate birth year from the browser's current year and the recorded age. Since the database stores no birthday, the estimate can differ by a year even when the age is up to date.
 
-## Tests
+## Run all 33 tests locally
 
-[GitHub Actions](.github/workflows/ci.yml) runs on pushes and pull requests. It checks both dependency trees, runs npm audits, lint and type checks, builds the production client and runs 33 tests (3 proxy, 11 API, 11 Angular and 8 Chromium). You can also start a run from the Actions tab.
+From the repository root, install Chromium once after completing the setup above. You can also set `CHROMIUM_PATH` to an existing executable.
 
-Run `npm test` in the project root for the [API tests](backend/test/test.js). Node's test runner and Supertest exercise the Express routes against an in-memory database.
+```sh
+node scripts/npm.cjs --prefix frontend exec -- playwright install chromium
+```
 
-From `frontend/`, run the following commands after installing dependencies.
+Run both commands below. The first runs the three proxy tests. The second reinstalls dependencies, audits both packages, checks top-level dependencies, runs lint and type checks, builds the production client and runs the other 30 tests.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run lint` | Check the TypeScript source with ESLint and the TypeScript compiler |
-| `npm test` | Run the Angular component and service tests with Vitest |
-| `npm run build` | Build the Angular client |
-| `npx playwright install chromium` | Install the browser once for end-to-end testing |
-| `npm run e2e` | Run the [student and teacher workflows](frontend/test/records.spec.js) in Chromium |
+```sh
+node --test scripts/npm.test.cjs
+node scripts/check.cjs
+```
 
-Playwright starts its own API on port 3000 and Angular server on port 4401. The test API uses a separate in-memory database.
+Playwright starts its own API on port 3000 and Angular server on port 4401. Its in-memory database keeps browser tests separate from local records.
+
+### Individual checks
+
+| Working directory | Command | Purpose |
+| --- | --- | --- |
+| Project root | `npm test` | API tests |
+| `frontend/` | `npm test` | Angular unit tests |
+| `frontend/` | `npm run e2e` | Chromium workflows |
+| `frontend/` | `npm run lint` | ESLint and TypeScript |
+| `frontend/` | `npm run build -- --configuration production` | Production build |
+| Both directories | `npm ls --all` and `npm audit` | Full dependency checks used in CI |
+
+### Managed workspaces
+
+If npm warns about an unknown `http-proxy` setting, use [the project launcher](scripts/npm.cjs) from the repository root. For example, run `node scripts/npm.cjs ci` and `node scripts/npm.cjs --prefix frontend ci`. The launcher preserves a configured npm proxy or translates the unsupported alias for the child process. It leaves the parent shell and warning level unchanged.
 
 ## Dependency maintenance
 
