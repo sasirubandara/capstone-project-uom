@@ -59,7 +59,11 @@ Playwright starts its own API on port 3000 and Angular server on port 4401. The 
 
 The [SQLite adapter](backend/sqlite.js) uses the Knex SQLite dialect. Knex is pinned because the adapter uses its internal interface. Test migrations, seed data and the API before updating it.
 
-The Angular 21 build replaces the old Webpack plugin and its installation patch. The frontend explicitly allows the install scripts for esbuild, LMDB, msgpackr-extract and Parcel's watcher. A scoped npm override replaces deprecated glob 13 with glob 15 for the CLI's package tooling. Recheck the override when updating Angular.
+The Angular 21 build replaces the old Webpack plugin and its installation patch. The frontend explicitly allows the install scripts for esbuild, LMDB, msgpackr-extract and Parcel's watcher. A scoped npm override replaces deprecated glob 13 with glob 15 for the CLI's package tooling.
+
+The frontend also pins patched versions of `beasties`, `semver`, `minimatch` and `tar` through npm overrides. The last two cross major versions. When upgrading Angular, check whether the upstream packages now resolve patched versions on their own. After changing overrides, run `npm ci`, `npm audit`, `npm ls --all`, the production build and the frontend tests.
+
+Run `npm audit` separately in the repository root and in `frontend/` to check both lockfiles, including development dependencies.
 
 ## Course materials
 
