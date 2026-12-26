@@ -27,6 +27,16 @@ GitHub Actions runs on pushes and pull requests. You can also [start a run manua
 
 The workflow uses Ubuntu 24.04 and Node.js 24 with read-only repository access. Both actions are pinned to commit hashes. The npm cache key includes both lockfiles.
 
+### Merging into `main`
+
+Every change to `main` goes through a pull request, including changes from repository administrators. Force pushes and deletion of `main` are blocked. A separate reviewer approval is optional.
+
+1. Push your changes to a feature branch and open a pull request against `main`.
+2. Keep the branch up to date with `main`. If another change lands first, update your branch and let CI run again.
+3. Wait for **Tests and engineering checks** from GitHub Actions. This required job covers all 33 tests and the engineering checks above. GitHub blocks merging while the check is pending or failing.
+
+If a check fails, open the failed step in the pull request’s **Checks** tab, fix the issue and push to the same branch. Administrators cannot bypass these requirements.
+
 ## Try it locally
 
 Use Node.js 24 and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication.
