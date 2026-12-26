@@ -3,6 +3,7 @@ import { Router, NavigationExtras } from '@angular/router';
 import { faTrash, faPlus, faPenSquare } from '@fortawesome/free-solid-svg-icons';
 import { AppServiceService } from '../../app-service.service';
 @Component({
+  standalone: false,
   selector: 'app-teacher-table',
   templateUrl: './teacher-table.component.html',
   styleUrls: ['./teacher-table.component.css']

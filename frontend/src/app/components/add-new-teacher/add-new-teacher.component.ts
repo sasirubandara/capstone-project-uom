@@ -3,6 +3,7 @@ import {AppServiceService} from '../../app-service.service';
 import { Router } from '@angular/router';
 
 @Component({
+  standalone: false,
   selector: 'app-add-new-teacher',
   templateUrl: './add-new-teacher.component.html',
   styleUrls: ['./add-new-teacher.component.css']

@@ -1,3 +1,6 @@
+process.env.NODE_ENV = "test-backend";
+const { describe, it, before: beforeAll, after: afterAll, afterEach } = require("node:test");
+const { expect } = require("expect");
 const server = require("../server.js");
 const supertest = require("supertest");
 const requestWithSupertest = supertest(server);
@@ -217,13 +220,15 @@ afterAll(async () => {
 });
 
 describe("Record lookup", () => {
-  it.each([
+  for (const [path, id, name] of [
     ["/getTeacherInfo", 10001, "Kusuma Ranasinghe"],
     ["/getStudentInfo", 20002, "Sandun Perera"]
-  ])("%s returns only the requested record", async (path, id, name) => {
-    const response = await requestWithSupertest.post(path).send({ id }).expect(200);
-    expect(response.body).toEqual([expect.objectContaining({ id, name })]);
-  });
+  ]) {
+    it(`${path} returns only the requested record`, async () => {
+      const response = await requestWithSupertest.post(path).send({ id }).expect(200);
+      expect(response.body).toEqual([expect.objectContaining({ id, name })]);
+    });
+  }
 
   it("keeps the browser fixture reset out of the regular API", async () => {
     await requestWithSupertest.get("/dbinitialize").expect(404);

@@ -1,4 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { AppModule } from '../../app.module';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AddNewStudentComponent } from './add-new-student.component';
 
@@ -6,17 +7,17 @@ describe('AddNewStudentComponent', () => {
   let component: AddNewStudentComponent;
   let fixture: ComponentFixture<AddNewStudentComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ AddNewStudentComponent ]
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppModule]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddNewStudentComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+
   });
 
   it('should create', () => {

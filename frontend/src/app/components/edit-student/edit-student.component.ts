@@ -3,6 +3,7 @@ import { Router, NavigationExtras } from '@angular/router';
 import {AppServiceService} from '../../app-service.service';
 
 @Component({
+  standalone: false,
   selector: 'app-edit-student',
   templateUrl: './edit-student.component.html',
   styleUrls: ['./edit-student.component.css']

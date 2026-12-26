@@ -8,7 +8,7 @@ A school administrator can search for teachers and students by name, add records
 
 ## Try it locally
 
-Use a disposable local environment with Node.js and npm. The course project uses Angular 10 and older dependencies. Use sample data only. The API has no authentication.
+Use Node.js 24 and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication.
 
 From the project root, install the backend and prepare the sample database.
 
@@ -24,18 +24,9 @@ Open a second terminal in the project root.
 
 ```sh
 cd frontend
-npm ci --legacy-peer-deps
+npm ci
 npm start
 ```
-
-On newer versions of Node.js, the legacy Angular bundler may report `ERR_OSSL_EVP_UNSUPPORTED`. For a local build in PowerShell, run the following in the frontend directory. The setting applies only to this terminal session and is removed after the build.
-
-```powershell
-$env:NODE_OPTIONS = "--openssl-legacy-provider"
-try { npm run build } finally { Remove-Item Env:NODE_OPTIONS }
-```
-
-For the development server, substitute `npm start` for `npm run build`.
 
 Open [Teachers](http://localhost:4200/) or [Students](http://localhost:4200/student). Try adding a student, changing their hometown and refreshing the page to verify that the edit persists.
 
@@ -50,7 +41,25 @@ The tables estimate birth year from the browser's current year and the recorded 
 
 ## Tests
 
-Run `npm test` from the project root for the [Jest and Supertest API tests](backend/test/test.js). They use an in-memory database. The [TestCafe scenarios](frontend/test) cover adding, editing, deleting and searching in the browser.
+Run `npm test` in the project root for the [API tests](backend/test/test.js). Node's test runner and Supertest exercise the Express routes against an in-memory database.
+
+From `frontend/`, run the following commands after installing dependencies.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check the TypeScript source with ESLint and the TypeScript compiler |
+| `npm test` | Run the Angular component and service tests with Vitest |
+| `npm run build` | Build the Angular client |
+| `npx playwright install chromium` | Install the browser once for end-to-end testing |
+| `npm run e2e` | Run the [student and teacher workflows](frontend/test/records.spec.js) in Chromium |
+
+Playwright starts its own API on port 3000 and Angular server on port 4401. The test API uses a separate in-memory database.
+
+## Dependency maintenance
+
+The [SQLite adapter](backend/sqlite.js) uses the Knex SQLite dialect. Knex is pinned because the adapter uses its internal interface. Test migrations, seed data and the API before updating it.
+
+The Angular 21 build replaces the old Webpack plugin and its installation patch. The frontend explicitly allows the install scripts for esbuild, LMDB, msgpackr-extract and Parcel's watcher. A scoped npm override replaces deprecated glob 13 with glob 15 for the CLI's package tooling. Recheck the override when updating Angular.
 
 ## Course materials
 

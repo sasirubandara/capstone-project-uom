@@ -1,30 +1,33 @@
-const sqlite3 = require('sqlite3').verbose();
+// Use Node's built-in SQLite driver with Knex's existing SQL and schema compiler.
+// Keep the Knex version pinned and run migration and CRUD tests on upgrades.
+const SQLiteClient = require("knex/lib/dialects/sqlite3");
+const { DatabaseSync } = require("node:sqlite");
 
-let _DBConnection;
-
-const connectDatabase = async () => {
-
-  if (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "test-backend") {
-      return new sqlite3.Database(":memory:", sqlite3.OPEN_READWRITE);
-  } else {
-    return new sqlite3.Database('./db.sqlite', sqlite3.OPEN_READWRITE);
+module.exports = class NodeSQLiteClient extends SQLiteClient {
+  _driver() {
+    return DatabaseSync;
   }
-}
 
-const getDbConnection = async () => {
-  if (!_DBConnection) {
-    _DBConnection = await connectDatabase();
+  async acquireRawConnection() {
+    return new DatabaseSync(this.connectionSettings.filename);
   }
-  return _DBConnection;
-};
 
-const closeConnection = conn => {
-  if (conn) {
-    return conn.close();
+  async destroyRawConnection(connection) {
+    connection.close();
   }
-};
 
-module.exports = {
-  getDbConnection,
-  closeConnection
+  async _query(connection, query) {
+    const statement = connection.prepare(query.sql);
+    const args = (query.bindings || []).map(value =>
+      value instanceof Date || typeof value === "boolean" ? Number(value) : value
+    );
+    if (statement.columns().length) {
+      query.response = statement.all(...args).map(row => ({ ...row }));
+    } else {
+      const result = statement.run(...args);
+      query.context = { lastID: result.lastInsertRowid, changes: result.changes };
+      query.response = [];
+    }
+    return query;
+  }
 };

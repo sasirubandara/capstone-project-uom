@@ -1,8 +1,9 @@
+const SQLiteClient = require("./backend/sqlite");
 const path = require("path")
 
 module.exports = {
     development: {
-        client: "sqlite3",
+        client: SQLiteClient,
         connection: {
             filename: "./db.sqlite"
         },
@@ -16,8 +17,8 @@ module.exports = {
     },
 
     test: {
-        client: "sqlite3",
-        connection: ":memory:",
+        client: SQLiteClient,
+        connection: { filename: ":memory:" },
         useNullAsDefault: true,
         migrations: {
             directory: path.join(__dirname, "backend/migrations")
