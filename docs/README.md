@@ -9,11 +9,14 @@
 - [Release checklist and notes](release.md)
 - [Project attribution and licensing review](../NOTICE.md)
 
-## Archived course materials
+## Original course references (external)
 
-These teaching chapters and assignment tasks preserve the historical OpenUOM coursework context; the examples reflect the older starter stack and are not the current installation instructions. For the current application, follow the [project README](../README.md).
+The University of Moratuwa provides the original capstone teaching material through [OpenUOM](https://github.com/OpenUOM/Capstone-Project-Tasks) and its [Open Learning Platform](https://open.uom.lk/). The original chapters and assignment instructions are no longer copied into this repository. They are historical references, not installation instructions for the modernized application; follow the [project README](../README.md) instead.
 
-1. [Setting up the environment](chapters/setting-up-the-environment.md)
-2. [Implementing the backend](chapters/implementing-the-backend.md)
-3. [Implementing the frontend](chapters/implementing-the-frontend.md)
-4. [Project tasks](chapters/project-tasks.md), [backend tasks](tasks/backend-tasks.md) and [frontend tasks](tasks/frontend-tasks.md)
+- [Official capstone documentation index](https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/docs/README.md)
+- [Setting up the environment](https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/docs/chapters/setting-up-the-environment.md)
+- [Implementing the backend](https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/docs/chapters/implementing-the-backend.md)
+- [Implementing the frontend](https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/docs/chapters/implementing-the-frontend.md)
+- [Project tasks](https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/docs/chapters/project-tasks.md)
+- [Backend tasks](https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/docs/tasks/backend-tasks.md)
+- [Frontend tasks](https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/docs/tasks/frontend-tasks.md)

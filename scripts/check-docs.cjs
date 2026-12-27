@@ -1,5 +1,5 @@
-// Guard maintained documentation and the integrated release version. The
-// archived course chapters intentionally retain their historic examples/links.
+// Guard maintained documentation, the integrated release version and the
+// separation of external course references from the portfolio source tree.
 const assert = require('node:assert/strict');
 const { existsSync, readFileSync, statSync } = require('node:fs');
 const path = require('node:path');
@@ -36,6 +36,18 @@ for (const file of documents) {
   }
 }
 
+// The original copied coursework and archived grading files must not return.
+for (const removed of ['docs/chapters', 'docs/tasks', '.github/classroom', 'backend/seeds/dummyData.js']) {
+  assert.ok(!existsSync(path.join(root, removed)), 'Course material must be referenced externally: ' + removed);
+}
+const courseIndex = read('docs/README.md');
+const upstream = 'https://github.com/OpenUOM/Capstone-Project-Tasks/blob/main/';
+for (const reference of [
+  'docs/README.md', 'docs/chapters/setting-up-the-environment.md',
+  'docs/chapters/implementing-the-backend.md', 'docs/chapters/implementing-the-frontend.md',
+  'docs/chapters/project-tasks.md', 'docs/tasks/backend-tasks.md', 'docs/tasks/frontend-tasks.md'
+]) assert.ok(courseIndex.includes(upstream + reference), 'Missing official course reference: ' + reference);
+
 for (const directory of ['', 'frontend']) {
   const manifest = JSON.parse(read(path.join(directory, 'package.json')));
   const lock = JSON.parse(read(path.join(directory, 'package-lock.json')));
@@ -56,4 +68,4 @@ for (const file of ['student-directory.png', 'student-editor.png', 'mobile-edito
   assert.ok(png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0, file + ': invalid dimensions');
 }
 
-console.log('Release documentation, local links, screenshot files and package versions verified.');
+console.log('Release documentation, local links, screenshot files, package versions and external course references verified.');

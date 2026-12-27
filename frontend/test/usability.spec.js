@@ -45,7 +45,7 @@ test('edit links survive refresh and keep unmodified fields', async ({ page, req
   await expect(page).toHaveURL(/editStudent\?id=20001/);
   await page.reload();
   const name = page.getByLabel('Full name');
-  await expect(name).toHaveValue('Supun Mihiranga');
+  await expect(name).toHaveValue('Demo Student Atlas');
   await expect(page.getByLabel('Student ID')).toHaveAttribute('readonly', '');
   await expect(page.getByLabel('Age')).toHaveValue('10');
   await expect(page.getByLabel('Hometown')).toHaveValue('Colombo');
@@ -60,11 +60,11 @@ test('search is case-insensitive, reversible and shows an empty state', async ({
   await page.goto('/');
   const search = page.getByLabel('Search by name');
   await expect(page.locator('#teacher-table tbody tr')).toHaveCount(3);
-  await search.fill('  SILVA ');
+  await search.fill('  BIRCH ');
   await expect(page.locator('#teacher-table tbody tr')).toHaveCount(1);
-  await search.fill('KUSUMA');
+  await search.fill('ASPEN');
   await expect(page.locator('#teacher-table tbody tr')).toHaveCount(1);
-  await expect(page.locator('#teacher-table')).toContainText('Kusuma Ranasinghe');
+  await expect(page.locator('#teacher-table')).toContainText('Demo Teacher Aspen');
   await search.fill('unmatched');
   await expect(page.getByText('No records match your search.')).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).click();
@@ -95,7 +95,7 @@ test('mobile layout contains table scrolling and allows keyboard cancellation of
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   const region = page.getByRole('region', { name: /Students table/ });
   expect(await region.evaluate(el => el.scrollWidth > el.clientWidth)).toBeTruthy();
-  const action = page.getByRole('button', { name: 'Delete Supun Mihiranga' });
+  const action = page.getByRole('button', { name: 'Delete Demo Student Atlas' });
   await action.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Delete student?' });
@@ -167,7 +167,7 @@ test('retries a failed edit lookup and preserves the draft after a failed update
   await page.goto('/editStudent?id=20001');
   await expect(page.getByRole('alert')).toContainText('Something went wrong');
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(page.getByLabel('Full name')).toHaveValue('Supun Mihiranga');
+  await expect(page.getByLabel('Full name')).toHaveValue('Demo Student Atlas');
   await page.getByLabel('Hometown').fill('Updated Town');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByRole('alert')).toContainText('Something went wrong');
@@ -183,13 +183,13 @@ test('failed deletion preserves the row and supports a second confirmed attempt'
   await page.route('**/test/deleteTeacher', route => ++attempts === 1
     ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : route.continue());
   await page.goto('/');
-  const row = page.locator('#teacher-table tbody tr').filter({ hasText: 'Kusuma Ranasinghe' });
-  await row.getByRole('button', { name: 'Delete Kusuma Ranasinghe' }).click();
+  const row = page.locator('#teacher-table tbody tr').filter({ hasText: 'Demo Teacher Aspen' });
+  await row.getByRole('button', { name: 'Delete Demo Teacher Aspen' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete teacher' }).click();
   await expect(page.getByRole('alert')).toContainText('Something went wrong');
   await expect(row).toBeVisible();
   expect((await request.post('/test/getTeacherInfo', { data: { id: 10001 } })).status()).toBe(200);
-  await row.getByRole('button', { name: 'Delete Kusuma Ranasinghe' }).click();
+  await row.getByRole('button', { name: 'Delete Demo Teacher Aspen' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete teacher' }).click();
   await expect(page.getByText('Teacher deleted successfully.')).toBeVisible();
   await expect(row).toHaveCount(0);
