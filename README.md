@@ -8,17 +8,18 @@ Manage student and teacher records in a full-stack school directory. Search by n
 
 **Angular 22 · TypeScript 6 · Node.js 24 · Express 5 · Knex · SQLite**
 
-[33 passing tests](https://github.com/sasirubandara/capstone-project-uom/actions/runs/51960915791) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
+[45 automated tests](#testing-and-continuous-integration) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
 
 **Capstone implementation by [Sasiru Bandara](https://github.com/sasirubandara)** · [OpenUOM starter project and tasks](https://github.com/OpenUOM/Capstone-Project-Tasks) · [Course notes](docs/README.md)
 
 ## Testing and continuous integration
 
-All **33 tests passed** in [CI run #1](https://github.com/sasirubandara/capstone-project-uom/actions/runs/51960915791). The badge above shows the latest status on `main`.
+The suite contains **45 automated tests**: the original 33 tests plus 12 API security regression tests. The badge above shows the latest CI status on `main`.
 
 | Suite | Passed | What it checks |
 | --- | ---: | --- |
 | [API](backend/test/test.js) | 11 | Node's test runner and Supertest exercise record operations and lookups against in-memory SQLite. |
+| [API security](backend/test/security.test.js) | 12 | Validates request contracts, safe errors, headers, duplicate IDs and database integrity. |
 | [Angular](frontend/src/app) | 11 | Vitest checks components, the router outlet and the HTTP service. |
 | [Browser](frontend/test/records.spec.js) | 8 | Playwright adds, edits, deletes and searches both record types in Chromium. |
 | [Proxy](scripts/npm.test.cjs) | 3 | The npm launcher preserves existing settings and translates unsupported proxy aliases. |
@@ -33,13 +34,13 @@ Every change to `main` goes through a pull request, including changes from repos
 
 1. Push your changes to a feature branch and open a pull request against `main`.
 2. Keep the branch up to date with `main`. If another change lands first, update your branch and let CI run again.
-3. Wait for **Tests and engineering checks** from GitHub Actions. This required job covers all 33 tests and the engineering checks above. GitHub blocks merging while the check is pending or failing.
+3. Wait for **Tests and engineering checks** from GitHub Actions. This required job covers all 45 tests and the engineering checks above. GitHub blocks merging while the check is pending or failing.
 
 If a check fails, open the failed step in the pull request’s **Checks** tab, fix the issue and push to the same branch. Administrators cannot bypass these requirements.
 
 ## Try it locally
 
-Use Node.js 24.15.0 or newer within the 24.x release line, and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication.
+Use Node.js 24.15.0 or newer within the 24.x release line, and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication or authorization and binds to loopback by default. Do not expose it to public networks or use real student or teacher data.
 
 **First run only** — `npm run db` deletes and recreates `db.sqlite` with sample data. Skip it on later starts to keep your changes.
 
@@ -67,12 +68,29 @@ Open [Teachers](http://localhost:4200/) or [Students](http://localhost:4200/stud
 
 1. An Angular form sends the record through the [HTTP service](frontend/src/app/app-service.service.ts).
 2. The [development proxy](frontend/proxy.conf.json) forwards requests under `/api` to Express on port 8080.
-3. The [route handlers](backend/server.js) call [parameterized SQL queries](backend/database.js) through Knex.
+3. The [route handlers](backend/server.js) validate the request, then call [parameterized Knex queries](backend/database.js).
 4. SQLite stores the ID, name and age for each person. Student records also include a hometown.
 
 The tables estimate birth year from the browser's current year and the recorded age. Since the database stores no birthday, the estimate can differ by a year even when the age is up to date.
 
-## Run all 33 tests locally
+## Backend API hardening
+
+Successful CRUD routes retain their existing response shapes. POST endpoints now accept only uncompressed `application/json` requests up to 8 KiB. The server accepts positive safe integer IDs, whole-number ages from 0 to 120, and trimmed non-blank names and hometowns of up to 255 UTF-16 code units without control characters. Decimal strings from the Angular forms are normalized to integers. Missing and unexpected fields are rejected. Parameterized database operations retain the primary-key uniqueness constraint and use the affected-row count to detect missing updates/deletes without a separate preflight query.
+
+API errors have a consistent JSON shape, e.g. `{"error":{"code":"RECORD_NOT_FOUND","message":"Record not found."}}`.
+
+| HTTP status | Meaning |
+| --- | --- |
+| 400 | Invalid input or malformed JSON |
+| 404 | Missing record or unknown endpoint |
+| 409 | Duplicate record ID |
+| 413 | Request body exceeds the limit |
+| 415 | Unsupported content type, encoding or charset |
+| 500 | Unexpected server error (generic message) |
+
+The backend does not log record payloads or raw SQL errors. API responses include no-store caching, MIME-sniffing and framing protections, a restrictive API CSP, a same-origin resource policy, and a no-referrer policy. Express fingerprinting and ETags are disabled. These are API-level protections, not a substitute for authentication, authorization, HTTPS, rate limiting or a deployment security review. The test-only reset endpoint remains restricted to the isolated browser-test process.
+
+## Run all 45 tests locally
 
 From the repository root, install Chromium once after completing the setup above. You can also set `CHROMIUM_PATH` to an existing executable.
 
@@ -80,7 +98,7 @@ From the repository root, install Chromium once after completing the setup above
 node scripts/npm.cjs --prefix frontend exec -- playwright install chromium
 ```
 
-Run both commands below. The first runs the three proxy tests. The second reinstalls dependencies, audits both packages, checks the full dependency trees and committed lockfile deprecation metadata, runs lint and type checks, builds the production client and runs the other 30 tests.
+Run both commands below. The first runs the three proxy tests. The second reinstalls dependencies, audits both packages, checks the full dependency trees and committed lockfile deprecation metadata, runs lint and type checks, builds the production client and runs the other 42 tests.
 
 ```sh
 node --test scripts/npm.test.cjs
@@ -93,7 +111,7 @@ Playwright starts its own API on port 3000 and Angular server on port 4401. Its 
 
 | Working directory | Command | Purpose |
 | --- | --- | --- |
-| Project root | `npm test` | API tests |
+| Project root | `npm test` | API and security regression tests |
 | `frontend/` | `npm test` | Angular unit tests |
 | `frontend/` | `npm run e2e` | Chromium workflows |
 | `frontend/` | `npm run lint` | ESLint and TypeScript |
