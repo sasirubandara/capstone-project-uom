@@ -2,9 +2,9 @@
 
 This changelog summarizes the portfolio modernization, not the original coursework creation date.
 
-## v1.0.0 — Portfolio release candidate
+## v1.0.0 — 2026-12-27
 
-First integrated portfolio release of the School Information System, based on the 2022 University of Moratuwa capstone and modernized in 2026. The GitHub release tag is to be created from verified protected `main` after the release-readiness PR is merged and remaining redistribution rights are verified. See [release checklist](docs/release.md).
+First integrated portfolio release of the School Information System, based on the 2022 University of Moratuwa capstone and modernized in 2026. Published as [v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0) from verified protected `main` commit [`3d88e97`](https://github.com/sasirubandara/capstone-project-uom/commit/3d88e970ca6fe5c0a9d34a21905a4cb15a0ca0e9). The [release-tag CI](https://github.com/sasirubandara/capstone-project-uom/actions/runs/52091087894) passed all 96 tests, coverage thresholds, dependency audits and native/container deployment checks. See the [release checklist](docs/release.md) for verification evidence and the remaining redistribution caveat.
 
 ### Added
 

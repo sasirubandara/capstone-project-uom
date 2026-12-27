@@ -8,7 +8,7 @@ Capstone coursework originally completed in 2022 and modernized for the 2026 por
 
 **Angular 22 · TypeScript 6 · Node.js 24 · Express 5 · Knex · SQLite**
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [API reference](docs/api.md) · [Deployment](docs/deployment.md) · [Engineering checks](docs/engineering.md) · [Changelog](CHANGELOG.md)
+[Quick start](#quick-start) · [Architecture](#architecture) · [API reference](docs/api.md) · [Deployment](docs/deployment.md) · [Engineering checks](docs/engineering.md) · [Changelog](CHANGELOG.md) · [Release v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)
 
 ![School Information System student directory showing five fictional sample records, name search and edit/delete actions](docs/screenshots/student-directory.png)
 
@@ -91,7 +91,7 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080/). The default container data
 | Native production deployment | 3 |
 | **Total** | **96** |
 
-Verified Phase 09 baseline: **97.58% backend** and **95.93% frontend** line coverage. The CI badge shows the latest `main` result; coverage reports are downloadable from each successful workflow run. The enforced line thresholds are 95% and 90%, respectively, with additional branch/function/statement gates. These metrics cover scoped backend modules and Angular application TypeScript, not the entire system.
+Verified [v1.0.0 release baseline](https://github.com/sasirubandara/capstone-project-uom/actions/runs/52091087894): **97.58% backend** and **95.93% frontend** line coverage. The CI badge shows the latest `main` result; coverage reports are downloadable from each successful workflow run. The enforced line thresholds are 95% and 90%, respectively, with additional branch/function/statement gates. These metrics cover scoped backend modules and Angular application TypeScript, not the entire system.
 
 From the root after installing Chromium:
 
@@ -115,7 +115,9 @@ CI runs clean installs, audits, dependency-tree/deprecation checks, documentatio
 
 ## Release and contribution
 
-The first portfolio release target is **v1.0.0**. The [changelog](CHANGELOG.md) summarizes the modernization, while the [release checklist](docs/release.md) defines the tag and verification process. Contributions follow the [protected-branch workflow](CONTRIBUTING.md).
+The first portfolio release, **[v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)**, was published on **27 December 2026** from protected `main` commit [`3d88e97`](https://github.com/sasirubandara/capstone-project-uom/commit/3d88e970ca6fe5c0a9d34a21905a4cb15a0ca0e9). Both the [main CI run](https://github.com/sasirubandara/capstone-project-uom/actions/runs/52090491477) and [release-tag CI run](https://github.com/sasirubandara/capstone-project-uom/actions/runs/52091087894) passed all 96 automated tests, coverage gates, npm audits and deployment/engineering checks.
+
+The [changelog](CHANGELOG.md) summarizes the modernization, while the [release checklist](docs/release.md) records the publication and verification evidence. Contributions follow the [protected-branch workflow](CONTRIBUTING.md). The published tag remains fixed at the verified release snapshot; subsequent documentation updates do not change it.
 
 ## Attribution and limitations
 
