@@ -1,5 +1,6 @@
 const knex = require("knex");
 const config = require("../knexfile");
+const { loadConfig } = require("./config");
 
-const testing = ["test", "test-backend"].includes(process.env.NODE_ENV);
-module.exports = knex(testing ? config.test : config.development);
+const runtime = loadConfig();
+module.exports = knex(runtime.testing ? config.test : config[runtime.mode]);

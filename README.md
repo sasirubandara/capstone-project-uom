@@ -8,25 +8,27 @@ Manage student and teacher records in a full-stack school directory. Search by n
 
 **Angular 22 · TypeScript 6 · Node.js 24 · Express 5 · Knex · SQLite**
 
-[85 automated tests](#testing-and-continuous-integration) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
+[96 automated tests](#testing-and-continuous-integration) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
 
 **Capstone implementation by [Sasiru Bandara](https://github.com/sasirubandara)** · [OpenUOM starter project and tasks](https://github.com/OpenUOM/Capstone-Project-Tasks) · [Course notes](docs/README.md)
 
 ## Testing and continuous integration
 
-The suite contains **85 automated tests**: all 53 Phase 07 tests plus 32 new Phase 08 regression tests. The badge above shows the latest CI status on `main`.
+The suite contains **96 automated tests**: all 85 Phase 08 tests plus 11 new deployment regressions. The badge above shows the latest CI status on `main`.
 
 | Suite | Passed | What it checks |
 | --- | ---: | --- |
 | [API](backend/test/test.js) | 11 | Node's test runner and Supertest exercise record operations and lookups against in-memory SQLite. |
 | [API security](backend/test/security.test.js) | 12 | Validates request contracts, safe errors, headers, duplicate IDs and database integrity. |
 | [API regressions](backend/test/regression.test.js) | 8 | Boundary values, competing requests, record isolation, literal text, request encoding and rejected edits. |
+| [Deployment API](backend/test/deployment.test.js) | 8 | Configuration isolation, readiness, production routing, security headers and static assets. |
 | [Angular](frontend/src/app) | 31 | Vitest checks components, the router outlet, HTTP contracts, validation, state transitions and notices. |
 | [Browser CRUD](frontend/test/records.spec.js) | 8 | Playwright adds, edits, confirms deletion and searches both record types in Chromium. |
 | [Browser usability](frontend/test/usability.spec.js) | 12 | Form validation, duplicate-ID feedback, refresh-safe editing, search, retry, mobile layout, keyboard interaction, loading/saving states, mutation failure recovery, empty directories and safe text rendering. |
+| [Production deployment](frontend/test-production/deployment.test.cjs) | 3 | Real optimized browser build, CSP, process restart, persistence, safe initialization and invalid configuration. |
 | [Proxy](scripts/npm.test.cjs) | 3 | The npm launcher preserves existing settings and translates unsupported proxy aliases. |
 
-GitHub Actions runs on pushes and pull requests. You can also [start a run manually](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml). Each run installs both locked dependency trees, checks them with `npm ls --all`, checks committed lockfile deprecation metadata, runs `npm audit` at the low severity threshold, checks ESLint and both application and test TypeScript projects, enforces coverage thresholds, builds the production client and verifies that tracked files remain unchanged.
+GitHub Actions runs on pushes and pull requests. You can also [start a run manually](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml). Each run installs both locked dependency trees, checks them with `npm ls --all`, checks committed lockfile deprecation metadata, runs `npm audit` at the low severity threshold, checks ESLint and both application and test TypeScript projects, enforces coverage thresholds, builds the production client, runs native and container deployment smoke checks, and verifies that tracked files remain unchanged.
 
 The workflow uses Ubuntu 24.04 and Node.js 24 with read-only repository access. All actions are pinned to commit hashes. The npm cache key includes both lockfiles.
 
@@ -41,7 +43,7 @@ The required CI job enforces aggregate coverage minimums, measured by the Node t
 | Functions | 90% | 90% |
 | Statements | — | 90% |
 
-Backend coverage includes the API, validation, record queries, SQLite adapter and database configuration under `backend/*.js`; it excludes the process entry point, fixtures, migrations and test helpers. Angular coverage includes application TypeScript under `src/app/` and excludes test files. Playwright exercises the integrated application separately; its browser coverage is not combined with either unit-test metric.
+Backend coverage includes the API, validation, record queries, SQLite adapter, database and production configuration under `backend/*.js`; it excludes the process entry point, fixtures, migrations and test helpers. Angular coverage includes application TypeScript under `src/app/` and excludes test files. Playwright exercises the integrated application separately; its browser coverage is not combined with either unit-test metric.
 
 The backend report appears in CI logs. The Angular HTML report, LCOV file and JSON summary are generated under `frontend/coverage/capstone-frontend/`. CI uploads both suites' reports as the **test-coverage** artifact, retained for 14 days. Coverage output is ignored by Git.
 
@@ -51,15 +53,15 @@ Every change to `main` goes through a pull request, including changes from repos
 
 1. Push your changes to a feature branch and open a pull request against `main`.
 2. Keep the branch up to date with `main`. If another change lands first, update your branch and let CI run again.
-3. Wait for **Tests and engineering checks** from GitHub Actions. This required job covers all 85 tests and the engineering checks above. GitHub blocks merging while the check is pending or failing.
+3. Wait for **Tests and engineering checks** from GitHub Actions. This required job covers all 96 tests and the engineering checks above. GitHub blocks merging while the check is pending or failing.
 
 If a check fails, open the failed step in the pull request’s **Checks** tab, fix the issue and push to the same branch. Administrators cannot bypass these requirements.
 
 ## Try it locally
 
-Use Node.js 24.15.0 or newer within the 24.x release line, and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication or authorization and binds to loopback by default. Do not expose it to public networks or use real student or teacher data.
+Use Node.js 24.15.0 or newer within the 24.x release line, and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication or authorization and binds to loopback by default. Do not expose it to public networks or use real student or teacher data. For the optimized single-origin build or Docker Compose, see the [deployment guide](docs/deployment.md).
 
-**First run only** — `npm run db` deletes and recreates `db.sqlite` with sample data. Skip it on later starts to keep your changes.
+**New sample database only** — `npm run db` initializes sample data and refuses to overwrite an existing file. Skip it for existing data or to start with an empty database. Startup automatically applies pending migrations without reseeding.
 
 In the first terminal, clone the project and start the API.
 
@@ -80,6 +82,10 @@ npm start
 ```
 
 Open [Teachers](http://localhost:4200/) or [Students](http://localhost:4200/student). Try adding a student, changing their hometown and refreshing the page to verify that the edit persists.
+
+## Deployment readiness
+
+The application can run as a single-origin local demonstration with Express serving the optimized Angular build and JSON API under `/api`. Use [environment configuration](.env.example), automatic non-destructive migrations, a persistent SQLite file, and `/api/health` for database readiness. Docker Compose provides a loopback-published non-root runtime and persistent named volume. The [deployment guide](docs/deployment.md) covers setup, safety boundaries, health checks, backups and verification. No public deployment or authentication system is provided; real records and public write access remain unsupported.
 
 ## How a record moves through the application
 
@@ -113,7 +119,7 @@ API errors have a consistent JSON shape, e.g. `{"error":{"code":"RECORD_NOT_FOUN
 
 The backend does not log record payloads or raw SQL errors. API responses include no-store caching, MIME-sniffing and framing protections, a restrictive API CSP, a same-origin resource policy, and a no-referrer policy. Express fingerprinting and ETags are disabled. These are API-level protections, not a substitute for authentication, authorization, HTTPS, rate limiting or a deployment security review. The test-only reset endpoint remains restricted to the isolated browser-test process.
 
-## Run all 85 tests locally
+## Run all 96 tests locally
 
 From the repository root, install Chromium once after completing the setup above. You can also set `CHROMIUM_PATH` to an existing executable.
 
@@ -121,7 +127,7 @@ From the repository root, install Chromium once after completing the setup above
 node scripts/npm.cjs --prefix frontend exec -- playwright install chromium
 ```
 
-Run both commands below. The first runs the three proxy tests. The second reinstalls dependencies, audits both packages, checks the full dependency trees and committed lockfile deprecation metadata, runs lint and type checks, enforces coverage thresholds, builds the production client and runs the other 82 tests.
+Run both commands below. The first runs the three proxy tests. The second reinstalls dependencies, audits both packages, checks the full dependency trees and committed lockfile deprecation metadata, runs lint and type checks, enforces coverage thresholds, builds the production client and runs the other 93 tests (including production deployment tests). Docker is additionally verified in CI; the optional local container smoke command is `node scripts/container-smoke.cjs`.
 
 ```sh
 node --test scripts/npm.test.cjs
@@ -139,6 +145,8 @@ Playwright starts its own API on port 3000 and Angular server on port 4401. Its 
 | `frontend/` | `npm test` | Angular unit tests |
 | `frontend/` | `npm run test:coverage` | Angular V8 coverage reports and minimum thresholds |
 | `frontend/` | `npm run e2e` | Chromium workflows |
+| `frontend/` | `npm run test:deployment` | Optimized-build browser and process tests (build first) |
+| Project root | `node scripts/container-smoke.cjs` | Docker Compose deployment smoke checks (optional locally) |
 | `frontend/` | `npm run lint` | ESLint and TypeScript |
 | `frontend/` | `npm run build -- --configuration production` | Production build |
 | Both directories | `npm ls --all` and `npm audit` | Full dependency checks used in CI |

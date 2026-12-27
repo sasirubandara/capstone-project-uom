@@ -81,5 +81,12 @@ jobs:
         working-directory: frontend
         run: node ../scripts/npm.cjs run e2e
 
+      - name: Production deployment tests
+        working-directory: frontend
+        run: node ../scripts/npm.cjs run test:deployment
+
+      - name: Container deployment smoke check
+        run: node scripts/container-smoke.cjs
+
       - name: Verify tracked files are unchanged
         run: git diff --exit-code
