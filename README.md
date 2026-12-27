@@ -8,7 +8,9 @@ Capstone coursework originally completed in 2022 and modernized for the 2026 por
 
 **Angular 22 · TypeScript 6 · Node.js 24 · Express 5 · Knex · SQLite**
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [API reference](docs/api.md) · [Deployment](docs/deployment.md) · [Engineering checks](docs/engineering.md) · [Changelog](CHANGELOG.md) · [Release v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)
+**Project status: Completed — maintenance mode.** The 2026 portfolio modernization is complete and [v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0) is published. No further feature development is planned for the current educational scope.
+
+[Quick start](#quick-start) · [Architecture](#architecture) · [API reference](docs/api.md) · [Deployment](docs/deployment.md) · [Engineering checks](docs/engineering.md) · [Changelog](CHANGELOG.md) · [Maintenance](#maintenance) · [Release v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)
 
 ![School Information System student directory showing five fictional sample records, name search and edit/delete actions](docs/screenshots/student-directory.png)
 
@@ -118,6 +120,16 @@ CI runs clean installs, audits, dependency-tree/deprecation checks, documentatio
 The first portfolio release, **[v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)**, was published on **27 December 2026** from protected `main` commit [`3d88e97`](https://github.com/sasirubandara/capstone-project-uom/commit/3d88e970ca6fe5c0a9d34a21905a4cb15a0ca0e9). Both the [main CI run](https://github.com/sasirubandara/capstone-project-uom/actions/runs/52090491477) and [release-tag CI run](https://github.com/sasirubandara/capstone-project-uom/actions/runs/52091087894) passed all 96 automated tests, coverage gates, npm audits and deployment/engineering checks.
 
 The [changelog](CHANGELOG.md) summarizes the modernization, while the [release checklist](docs/release.md) records the publication and verification evidence. Contributions follow the [protected-branch workflow](CONTRIBUTING.md). The published tag remains fixed at the verified release snapshot; subsequent documentation updates do not change it.
+
+## Maintenance
+
+The repository remains public and unarchived. The published v1.0.0 snapshot is preserved; future maintenance changes are made through pull requests to protected `main`.
+
+- Review coordinated Dependabot updates for compatibility and security; merge only after the required CI job succeeds.
+- Address verified defects, security advisories, regressions, and documentation corrections when necessary. Resolve the tracked upstream `dts-resolver` deprecation when a compatible upgrade is available.
+- Retain automated testing, coverage thresholds, dependency audits and deployment verification. Keep attribution and unresolved redistribution considerations documented in [NOTICE.md](NOTICE.md).
+
+New features, public hosting, authentication and authorization are not planned within the completed portfolio scope. The application remains a local educational demonstration using synthetic records.
 
 ## Attribution and limitations
 
