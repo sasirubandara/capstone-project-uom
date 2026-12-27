@@ -38,8 +38,11 @@ jobs:
           node scripts/npm.cjs ls --all > /dev/null
           node scripts/npm.cjs audit --audit-level=low
 
-      - name: API tests
-        run: node scripts/npm.cjs test
+      - name: API tests and coverage
+        shell: bash
+        run: |
+          mkdir -p coverage
+          node scripts/npm.cjs run test:coverage | tee coverage/backend.txt
 
       - name: Install and verify frontend dependencies
         working-directory: frontend
@@ -52,9 +55,19 @@ jobs:
         working-directory: frontend
         run: node ../scripts/npm.cjs run lint
 
-      - name: Angular unit tests
+      - name: Angular unit tests and coverage
         working-directory: frontend
-        run: node ../scripts/npm.cjs test
+        run: node ../scripts/npm.cjs run test:coverage
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-coverage
+          path: |
+            coverage/backend.txt
+            frontend/coverage/capstone-frontend/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Production build
         working-directory: frontend
@@ -67,3 +80,6 @@ jobs:
       - name: Playwright browser tests
         working-directory: frontend
         run: node ../scripts/npm.cjs run e2e
+
+      - name: Verify tracked files are unchanged
+        run: git diff --exit-code

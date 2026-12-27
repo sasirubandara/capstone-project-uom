@@ -97,7 +97,25 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
-            "buildTarget": "capstone-frontend:build:development"
+            "buildTarget": "capstone-frontend:build:development",
+            "coverageInclude": [
+              "src/app/**/*.ts"
+            ],
+            "coverageExclude": [
+              "**/*.spec.ts"
+            ],
+            "coverageReporters": [
+              "text",
+              "html",
+              "json-summary",
+              "lcov"
+            ],
+            "coverageThresholds": {
+              "lines": 90,
+              "statements": 90,
+              "branches": 80,
+              "functions": 90
+            }
           }
         }
       }

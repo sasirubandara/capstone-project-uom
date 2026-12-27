@@ -156,3 +156,70 @@ test('shows loading and saving states and prevents duplicate submission', async 
     releaseSave();
   }
 });
+
+test('retries a failed edit lookup and preserves the draft after a failed update', async ({ page, request }) => {
+  let loadAttempts = 0;
+  let saveAttempts = 0;
+  await page.route('**/test/getStudentInfo', route => ++loadAttempts === 1
+    ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : route.continue());
+  await page.route('**/test/editStudent', route => ++saveAttempts === 1
+    ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : route.continue());
+  await page.goto('/editStudent?id=20001');
+  await expect(page.getByRole('alert')).toContainText('Something went wrong');
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByLabel('Full name')).toHaveValue('Supun Mihiranga');
+  await page.getByLabel('Hometown').fill('Updated Town');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('alert')).toContainText('Something went wrong');
+  await expect(page.getByLabel('Hometown')).toHaveValue('Updated Town');
+  expect((await (await request.post('/test/getStudentInfo', { data: { id: 20001 } })).json())[0].hometown).toBe('Colombo');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Student updated successfully.')).toBeVisible();
+  expect((await (await request.post('/test/getStudentInfo', { data: { id: 20001 } })).json())[0].hometown).toBe('Updated Town');
+});
+
+test('failed deletion preserves the row and supports a second confirmed attempt', async ({ page, request }) => {
+  let attempts = 0;
+  await page.route('**/test/deleteTeacher', route => ++attempts === 1
+    ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : route.continue());
+  await page.goto('/');
+  const row = page.locator('#teacher-table tbody tr').filter({ hasText: 'Kusuma Ranasinghe' });
+  await row.getByRole('button', { name: 'Delete Kusuma Ranasinghe' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete teacher' }).click();
+  await expect(page.getByRole('alert')).toContainText('Something went wrong');
+  await expect(row).toBeVisible();
+  expect((await request.post('/test/getTeacherInfo', { data: { id: 10001 } })).status()).toBe(200);
+  await row.getByRole('button', { name: 'Delete Kusuma Ranasinghe' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete teacher' }).click();
+  await expect(page.getByText('Teacher deleted successfully.')).toBeVisible();
+  await expect(row).toHaveCount(0);
+  expect((await request.post('/test/getTeacherInfo', { data: { id: 10001 } })).status()).toBe(404);
+});
+
+test('empty directory offers creation and persists records across reloads', async ({ page, request }) => {
+  for (const id of [10001, 10002, 10003]) {
+    expect((await request.post('/test/deleteTeacher', { data: { id } })).ok()).toBeTruthy();
+  }
+  await page.goto('/');
+  await expect(page.getByText('No teacher records yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Add a teacher', exact: true }).click();
+  await page.getByLabel('Staff ID').fill('10099');
+  await page.getByLabel('Full name').fill('First Teacher');
+  await page.getByLabel('Age').fill('25');
+  await page.getByRole('button', { name: 'Create teacher' }).click();
+  await expect(page.getByText('Teacher created successfully.')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#teacher-table tbody tr')).toHaveCount(1);
+  await expect(page.locator('#teacher-table')).toContainText('First Teacher');
+});
+
+test('record text is rendered literally rather than parsed as markup', async ({ page, request }) => {
+  const name = '<img src=x onerror="window.injected=true">';
+  expect((await request.post('/test/addStudent', { data: { id: 20099, name, age: 20, hometown: '<b>Town</b>' } })).ok()).toBeTruthy();
+  await page.goto('/student');
+  const row = page.locator('#student-table tbody tr').filter({ hasText: name });
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('<b>Town</b>');
+  await expect(row.locator('img, b')).toHaveCount(0);
+  expect(await page.evaluate(() => window.injected)).toBeUndefined();
+});

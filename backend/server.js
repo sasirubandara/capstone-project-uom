@@ -1,5 +1,4 @@
 const express = require("express");
-const bodyParser = require("body-parser");
 const records = require("./database");
 const { validateRecord } = require("./validation");
 const { ApiError, sendError, handleError } = require("./api-errors");
@@ -22,7 +21,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const parseJson = bodyParser.json({ limit: "8kb", strict: true, inflate: false });
+const parseJson = express.json({ limit: "8kb", strict: true, inflate: false });
 function requireJson(req, res, next) {
   if (!req.is("application/json")) {
     return next(new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Use application/json."));
