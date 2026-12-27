@@ -6,7 +6,7 @@
 
 Manage student and teacher records in a full-stack school directory. Search by name, add a record, edit details and delete entries. Student records also track hometowns.
 
-**Angular 21 · TypeScript · Node.js 24 · Express 5 · Knex · SQLite**
+**Angular 22 · TypeScript 6 · Node.js 24 · Express 5 · Knex · SQLite**
 
 [33 passing tests](https://github.com/sasirubandara/capstone-project-uom/actions/runs/51960915791) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
 
@@ -39,7 +39,7 @@ If a check fails, open the failed step in the pull request’s **Checks** tab, f
 
 ## Try it locally
 
-Use Node.js 24 and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication.
+Use Node.js 24.15.0 or newer within the 24.x release line, and npm 11. The backend uses the SQLite driver included in Node.js, so no separate database server or native SQLite package is needed. Use sample data only. The API has no authentication.
 
 **First run only** — `npm run db` deletes and recreates `db.sqlite` with sample data. Skip it on later starts to keep your changes.
 
@@ -108,9 +108,9 @@ If npm warns about an unknown `http-proxy` setting, use [the project launcher](s
 
 The [SQLite adapter](backend/sqlite.js) uses the Knex SQLite dialect. Knex is pinned because the adapter uses its internal interface. Test migrations, seed data and the API before updating it.
 
-The Angular 21 build replaces the old Webpack plugin and its installation patch. The frontend explicitly allows the install scripts for esbuild, LMDB, msgpackr-extract and Parcel's watcher. A scoped npm override replaces deprecated glob 13 with glob 15 for the CLI's package tooling.
+The Angular 22 application uses the modern Angular build tooling. Angular framework, compiler, CLI, build tooling, TypeScript and the Angular Font Awesome integration are upgraded together to keep their peer dependencies compatible. The migration retains the existing eager change detection and template/type-checking settings. The frontend explicitly allows the install scripts for esbuild, LMDB, msgpackr-extract and Parcel's watcher.
 
-The frontend also pins patched versions of `beasties`, `semver`, `minimatch` and `tar` through npm overrides. The last two cross major versions. When upgrading Angular, check whether the upstream packages now resolve patched versions on their own. After changing overrides, run `npm ci`, `npm audit`, `npm ls --all`, the production build and the frontend tests.
+The previous frontend security overrides are no longer necessary with the updated lockfile. Angular's build tooling currently depends on a deprecated transitive package, `dts-resolver`. This is an upstream installation warning, not an audit finding; avoid forcing incompatible build-tool versions to silence it.
 
 Run `npm audit` separately in the repository root and in `frontend/` to check both lockfiles, including development dependencies.
 

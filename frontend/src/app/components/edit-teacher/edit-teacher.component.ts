@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, NavigationExtras } from '@angular/router';
 import {AppServiceService} from '../../app-service.service';
 
@@ -6,6 +6,7 @@ import {AppServiceService} from '../../app-service.service';
   standalone: false,
   selector: 'app-edit-teacher',
   templateUrl: './edit-teacher.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./edit-teacher.component.css']
 })
 export class EditTeacherComponent implements OnInit {
