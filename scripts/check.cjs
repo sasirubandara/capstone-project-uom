@@ -4,6 +4,9 @@ const { spawnSync } = require('node:child_process');
 
 const root = join(__dirname, '..');
 const frontend = join(root, 'frontend');
+const docs = spawnSync(process.execPath, [join(__dirname, 'check-docs.cjs')], { stdio: 'inherit' });
+if (docs.error) throw docs.error;
+if (docs.status !== 0) process.exit(docs.status ?? 1);
 const deprecations = spawnSync(process.execPath, [join(__dirname, 'check-deprecations.cjs')], { stdio: 'inherit' });
 if (deprecations.error) throw deprecations.error;
 if (deprecations.status !== 0) process.exit(deprecations.status ?? 1);
