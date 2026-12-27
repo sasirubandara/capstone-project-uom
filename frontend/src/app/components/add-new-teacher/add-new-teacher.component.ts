@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {AppServiceService} from '../../app-service.service';
 import { Router } from '@angular/router';
 
@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
   standalone: false,
   selector: 'app-add-new-teacher',
   templateUrl: './add-new-teacher.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-new-teacher.component.css']
 })
 export class AddNewTeacherComponent implements OnInit {

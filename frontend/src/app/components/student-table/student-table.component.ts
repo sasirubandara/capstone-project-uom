@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router,NavigationExtras } from '@angular/router';
 import { faTrash, faPlus, faPenSquare } from '@fortawesome/free-solid-svg-icons';
 import {AppServiceService} from '../../app-service.service';
@@ -6,6 +6,7 @@ import {AppServiceService} from '../../app-service.service';
   standalone: false,
   selector: 'app-student-table',
   templateUrl: './student-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./student-table.component.css']
 })
 export class StudentTableComponent implements OnInit {
