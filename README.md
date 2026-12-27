@@ -110,8 +110,8 @@ CI runs clean installs, audits, dependency-tree/deprecation checks, documentatio
 | [frontend/](frontend/README.md) | Angular UI, shared record components, unit/browser tests |
 | [backend/](backend) | Express API, database access, SQLite migration and tests |
 | [scripts/](scripts) | Quality checks, initialization, dependency tooling, container verification |
-| [docs/](docs/README.md) | Architecture, API, deployment, engineering and archived course material |
-| [.github/](.github) | Required CI workflow, Dependabot and archived Classroom configuration |
+| [docs/](docs/README.md) | Architecture, API, deployment, engineering and official course references |
+| [.github/](.github) | Required CI workflow and Dependabot |
 
 ## Release and contribution
 
@@ -119,6 +119,6 @@ The first portfolio release target is **v1.0.0**. The [changelog](CHANGELOG.md) 
 
 ## Attribution and limitations
 
-The project adapts the [OpenUOM Capstone Project Tasks](https://github.com/OpenUOM/Capstone-Project-Tasks) starter code and teaching materials; this is an individual portfolio implementation, not an official university product. The 2022 coursework origin is distinct from the 2026 modernization. See [NOTICE.md](NOTICE.md) for the reviewed licensing and attribution information.
+The project adapts the [OpenUOM Capstone Project Tasks](https://github.com/OpenUOM/Capstone-Project-Tasks) starter software; original teaching materials are referenced through [official external links](docs/README.md#original-course-references-external), not copied into the current tree. This is an individual portfolio implementation, not an official university product. The 2022 coursework origin is distinct from the 2026 modernization. See [NOTICE.md](NOTICE.md) for the reviewed licensing and attribution information.
 
 The UI estimates birth year from age, not date of birth. Accessibility checks cover selected keyboard and mobile behaviors in Chromium and do not establish formal WCAG compliance or comprehensive cross-browser compatibility. This release is a focused educational demonstration, not a multi-user administration system or public school service.

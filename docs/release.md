@@ -10,9 +10,9 @@ The release target is the first integrated 2026 portfolio edition of Sasiru Band
 - [x] Native and Docker deployment verified in Phase 09; 96-test baseline and coverage thresholds established.
 - [x] Maintain README, architecture/API reference, deployment/engineering docs, changelog, contribution guide, attribution review and actual fictional-data screenshots.
 - [x] Align private backend/frontend packages and their root lock entries to 1.0.0.
-- [ ] Merge the final documentation PR through protected `main` with required CI passing.
-- [ ] Verify the new `main` commit: 96 tests, coverage thresholds, zero npm audit vulnerabilities, deployment and engineering checks, coverage artifact.
-- [ ] Verify course-derived content distribution permissions before publishing an additional release. Keep the attribution notice; do not add an unverified blanket license.
+- [x] Merged the final documentation PR through protected `main` with required CI passing (PR #20; commit `c9a97d2`).
+- [ ] Merge the course-material cleanup PR through protected `main` and verify the resulting commit: 96 tests, coverage thresholds, zero npm audit vulnerabilities, deployment and engineering checks, coverage artifact.
+- [ ] Verify that the release snapshot excludes the identified copied teaching documents, Classroom configuration and course fixtures; confirm applicable redistribution terms for remaining starter-derived code and assets. Keep the attribution notice; do not add an unverified blanket license.
 - [ ] Once authorized, create the GitHub tag `v1.0.0` on that exact verified `main` commit and publish the release using the notes below. Do not publish to npm.
 - [ ] Verify the public release points to the intended commit and that README / release links resolve.
 

@@ -1,8 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 for (const [type, path, id, name, query] of [
-  ['student', '/student', 20003, 'Isuri De Silva', 'sil'],
-  ['teacher', '/', 10001, 'Kusuma Ranasinghe', 'su']
+  ['student', '/student', 20003, 'Demo Student Cedar', 'cedar'],
+  ['teacher', '/', 10001, 'Demo Teacher Aspen', 'aspen']
 ]) {
   test.describe(type, () => {
     const table = '#' + type + '-table';

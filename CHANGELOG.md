@@ -4,7 +4,7 @@ This changelog summarizes the portfolio modernization, not the original coursewo
 
 ## v1.0.0 — Portfolio release candidate
 
-First integrated portfolio release of the School Information System, based on the 2022 University of Moratuwa capstone and modernized in 2026. The GitHub release tag is to be created from verified protected `main` after the final documentation PR is merged. See [release checklist](docs/release.md).
+First integrated portfolio release of the School Information System, based on the 2022 University of Moratuwa capstone and modernized in 2026. The GitHub release tag is to be created from verified protected `main` after the release-readiness PR is merged and remaining redistribution rights are verified. See [release checklist](docs/release.md).
 
 ### Added
 
@@ -21,6 +21,10 @@ First integrated portfolio release of the School Information System, based on th
 - Hardened request validation, response headers, safe errors and parameterized record mutations; kept original CRUD endpoint contracts.
 - Replaced destructive sample initialization with an explicit new-file-only command and retained data through restart/migration.
 - Removed unused icon packages and redundant direct JSON parser dependency; normalized workspace npm proxy settings without suppressing warnings.
+
+### Removed
+
+- Removed the copied teaching chapters, assignment instructions, obsolete Classroom grading configuration and unused course dummy-data seed. Replaced the course fixtures and legacy CRUD checks with synthetic records and equivalent contract regressions. Official course documentation is linked from [the documentation index](docs/README.md).
 
 ### Known limitations
 
