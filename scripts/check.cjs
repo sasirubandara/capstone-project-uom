@@ -1,11 +1,15 @@
 const { join } = require('node:path');
 const { run } = require('./npm.cjs');
+const { spawnSync } = require('node:child_process');
 
 const root = join(__dirname, '..');
 const frontend = join(root, 'frontend');
+const deprecations = spawnSync(process.execPath, [join(__dirname, 'check-deprecations.cjs')], { stdio: 'inherit' });
+if (deprecations.error) throw deprecations.error;
+if (deprecations.status !== 0) process.exit(deprecations.status ?? 1);
 for (const [cwd, commands] of [
-  [root, ['ci', 'audit', 'ls --depth=0', 'test']],
-  [frontend, ['ci', 'audit', 'ls --depth=0', 'run lint', 'test',
+  [root, ['ci', 'audit', 'ls --all', 'test']],
+  [frontend, ['ci', 'audit', 'ls --all', 'run lint', 'test',
     'run build -- --configuration production', 'run e2e']]
 ]) {
   for (const command of commands) {
