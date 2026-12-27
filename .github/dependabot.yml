@@ -19,6 +19,11 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Colombo"
+    # Angular 22 and the ESLint TypeScript parser support TypeScript 6.0.x.
+    # Revisit this rule when migrating to a newer supported compiler range.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       # Match the coupled Angular stack before the general frontend group.
       # Omitting update-types includes major, minor and patch version updates.
@@ -33,8 +38,6 @@ updates:
           - "rxjs"
           - "tslib"
           - "zone.js"
-          - "vitest"
-          - "jsdom"
       # Keep Angular-related security fixes grouped separately.
       angular-stack-security:
         applies-to: security-updates
@@ -47,11 +50,11 @@ updates:
           - "rxjs"
           - "tslib"
           - "zone.js"
-          - "vitest"
-          - "jsdom"
       frontend-minor-and-patch:
         applies-to: version-updates
         patterns: ["*"]
+        # Test-tool upgrades must be reviewed individually at every SemVer level.
+        exclude-patterns: ["vitest", "jsdom"]
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
