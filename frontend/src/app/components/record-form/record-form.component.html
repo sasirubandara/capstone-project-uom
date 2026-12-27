@@ -1,0 +1,53 @@
+<app-navbar></app-navbar>
+<main id="main-content" tabindex="-1" class="page-shell form-page">
+  <a class="back-link" [routerLink]="listPath">← Back to {{ label.toLowerCase() }} records</a>
+  <div class="page-heading">
+    <div><h1>{{ title }}</h1><p class="muted">All fields are required.</p></div>
+  </div>
+  <section class="panel form-panel" [attr.aria-busy]="loading || saving">
+    @if (loading) { <p role="status">Loading record…</p> }
+    @if (loadError) {
+      <p class="message error" role="alert">{{ loadError }}</p>
+      @if (id !== null) { <button type="button" class="button secondary" (click)="load()">Retry</button> }
+    }
+    @if (loaded) {
+      <form #recordForm (ngSubmit)="save()" novalidate>
+        @if (submitted && (fieldError('id') || fieldError('name') || fieldError('age') || fieldError('hometown'))) {
+          <p class="message error" role="alert">Please correct the highlighted fields.</p>
+        }
+        @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+        @if (saving) { <p class="message neutral" role="status">Saving record…</p> }
+        <fieldset [disabled]="saving" class="form-fields">
+          <div class="field">
+            <label [for]="kind + '-id'">{{ kind === 'teacher' ? 'Staff ID' : 'Student ID' }}</label>
+            <input [id]="kind + '-id'" name="id" type="text" inputmode="numeric" required [readOnly]="mode === 'edit'" [(ngModel)]="draft.id" [attr.aria-invalid]="fieldError('id') ? 'true' : null" [attr.aria-describedby]="fieldError('id') ? 'id-error' : 'id-help'">
+            @if (fieldError('id')) { <p class="field-error" id="id-error">{{ fieldError('id') }}</p> }
+            @else { <p class="field-help" id="id-help">{{ mode === 'edit' ? 'The record ID cannot be changed.' : 'Use a unique positive whole number.' }}</p> }
+          </div>
+          <div class="field">
+            <label [for]="kind + '-name'">Full name</label>
+            <input [id]="kind + '-name'" name="name" type="text" maxlength="255" required [(ngModel)]="draft.name" [attr.aria-invalid]="fieldError('name') ? 'true' : null" [attr.aria-describedby]="fieldError('name') ? 'name-error' : null">
+            @if (fieldError('name')) { <p class="field-error" id="name-error">{{ fieldError('name') }}</p> }
+          </div>
+          <div class="field">
+            <label [for]="kind + '-age'">Age</label>
+            <input [id]="kind + '-age'" name="age" type="text" inputmode="numeric" required [(ngModel)]="draft.age" [attr.aria-invalid]="fieldError('age') ? 'true' : null" [attr.aria-describedby]="fieldError('age') ? 'age-error' : 'age-help'">
+            @if (fieldError('age')) { <p class="field-error" id="age-error">{{ fieldError('age') }}</p> }
+            @else { <p class="field-help" id="age-help">Whole number from 0 to 120.</p> }
+          </div>
+          @if (kind === 'student') {
+            <div class="field">
+              <label for="student-Hometown">Hometown</label>
+              <input id="student-Hometown" name="hometown" type="text" maxlength="255" required [(ngModel)]="draft.hometown" [attr.aria-invalid]="fieldError('hometown') ? 'true' : null" [attr.aria-describedby]="fieldError('hometown') ? 'hometown-error' : null">
+              @if (fieldError('hometown')) { <p class="field-error" id="hometown-error">{{ fieldError('hometown') }}</p> }
+            </div>
+          }
+          <div class="form-actions">
+            <a class="button secondary" [routerLink]="listPath">Cancel</a>
+            <button type="submit" class="button primary" [id]="kind + '-' + mode" [disabled]="saving">{{ saving ? 'Saving…' : mode === 'add' ? 'Create ' + label.toLowerCase() : 'Save changes' }}</button>
+          </div>
+        </fieldset>
+      </form>
+    }
+  </section>
+</main>

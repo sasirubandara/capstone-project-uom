@@ -1,36 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
-import { AppServiceService } from '../../app-service.service';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   standalone: false,
   selector: 'app-add-new-student',
-  templateUrl: './add-new-student.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./add-new-student.component.css']
+  template: '<app-record-form kind="student" mode="add"></app-record-form>',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class AddNewStudentComponent implements OnInit {
-
-  constructor(private service : AppServiceService, private router: Router) { }
-
-  ngOnInit(): void {
-  }
-
-  createStudent(value){
-
-    const student = {
-      id : value.id,
-      name : value.name,
-      age : value.age,
-      hometown : value.Hometown
-    }
-
-
-    this.service.addStudent(student).subscribe((response)=>{
-      this.router.navigate(['student'])
-    },(error)=>{
-      console.log('ERROR - ', error)
-    })
-  }
-
-}
+export class AddNewStudentComponent {}
