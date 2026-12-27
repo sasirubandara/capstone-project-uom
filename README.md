@@ -112,7 +112,9 @@ The Angular 22 application uses the modern Angular build tooling. Angular framew
 
 The previous frontend security overrides are no longer necessary with the updated lockfile. Angular's build tooling currently depends on a deprecated transitive package, `dts-resolver`. This is an upstream installation warning, not an audit finding; avoid forcing incompatible build-tool versions to silence it.
 
-Dependabot checks the backend, frontend and GitHub Actions weekly. The [Dependabot configuration](.github/dependabot.yml) groups Angular framework and build tooling, Font Awesome, TypeScript, RxJS, tslib, Zone.js and the Angular unit-test tooling into a single version-update group, including major releases. Matching security updates have a separate group. Other frontend minor and patch updates remain grouped separately, and unrelated major updates remain individual. Grouping reduces incompatible partial upgrades, but review peer dependency constraints, migrations and the required CI checks before merging.
+Dependabot checks the backend, frontend and GitHub Actions weekly. The [Dependabot configuration](.github/dependabot.yml) groups Angular framework and build tooling, Font Awesome, TypeScript, RxJS, tslib and Zone.js. Angular-related security updates have a separate group. The compatible TypeScript range shared by Angular 22 and the current TypeScript ESLint parser is 6.0.x, so routine TypeScript version updates are limited to patches. Revisit that rule when both toolchains support a newer compiler. Security fixes still require urgent review, including coordinated upgrades if needed.
+
+Vitest 5 and jsdom 31 power the Angular unit tests. Vitest and jsdom receive separate pull requests at every version level so each unit-test tool can be evaluated independently. Other frontend minor and patch updates remain grouped, and unrelated major updates remain individual. Review peer dependency constraints, migrations and required CI checks before merging.
 
 Run `npm audit` separately in the repository root and in `frontend/` to check both lockfiles, including development dependencies.
 
