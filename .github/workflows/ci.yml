@@ -29,6 +29,9 @@ jobs:
       - name: Proxy regression tests
         run: node --test scripts/npm.test.cjs
 
+      - name: Check lockfile deprecations
+        run: node scripts/check-deprecations.cjs
+
       - name: Install and verify backend dependencies
         run: |
           node scripts/npm.cjs ci
