@@ -1,140 +1,72 @@
-const express = require ("express");
-
-const {
-  readTeachers,
-  readStudents,
-  addStudent,
-  addTeacher,
-  deleteTeacher,
-  deleteStudent,
-  readStudentInfo,
-  readTeacherInfo,
-  updateStudent,
-  updateTeacher
-} = require ("./database.js");
+const express = require("express");
+const bodyParser = require("body-parser");
+const records = require("./database");
+const { validateRecord } = require("./validation");
+const { ApiError, sendError, handleError } = require("./api-errors");
 
 const app = express();
-const bodyParser = require  ("body-parser");
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(bodyParser.json());
+app.disable("x-powered-by");
+app.disable("etag");
+
+// The backend serves JSON, not the Angular document. Do not cache records or
+// error responses; HTTPS and frontend CSP belong to the deployment layer.
+app.use((req, res, next) => {
+  res.set({
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "Cross-Origin-Resource-Policy": "same-origin"
+  });
+  next();
+});
+
+const parseJson = bodyParser.json({ limit: "8kb", strict: true, inflate: false });
+function requireJson(req, res, next) {
+  if (!req.is("application/json")) {
+    return next(new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Use application/json."));
+  }
+  return parseJson(req, res, next);
+}
 
 if (process.env.NODE_ENV === "test") {
-  app.get("/dbinitialize", async (req, res, next) => {
-    try {
-      await require("./test/testBase").resetDatabase(require("./db-config"));
-      res.json({ status: "Test database reset" });
-    } catch (error) {
-      next(error);
-    }
+  app.get("/dbinitialize", async (req, res) => {
+    await require("./test/testBase").resetDatabase(require("./db-config"));
+    res.json({ status: "Test database reset" });
   });
 }
-// ============== Teacher Related endpoints ==============
 
-app.get("/listTeachers", async function (req, res) {
-  console.log("Request received to list teachers");
-  let data = await readTeachers();
+function found(value) {
+  if (!value || (Array.isArray(value) && value.length === 0)) {
+    throw new ApiError(404, "RECORD_NOT_FOUND", "Record not found.");
+  }
+  return value;
+}
 
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
+// Keep all existing endpoint names and successful JSON response shapes.
+for (const [label, table, fields] of [
+  ["Teacher", records.teacher, ["id", "name", "age"]],
+  ["Student", records.student, ["id", "name", "age", "hometown"]]
+]) {
+  app.get(`/list${label}s`, async (req, res) => res.json(await table.list()));
+  app.post(`/get${label}Info`, requireJson, async (req, res) => {
+    const { id } = validateRecord(req.body, ["id"]);
+    res.json(found(await table.read(id)));
+  });
+  app.post(`/add${label}`, requireJson, async (req, res) => {
+    res.json(await table.add(validateRecord(req.body, fields)));
+  });
+  app.post(`/edit${label}`, requireJson, async (req, res) => {
+    res.json(found(await table.update(validateRecord(req.body, fields))));
+  });
+  app.post(`/delete${label}`, requireJson, async (req, res) => {
+    const { id } = validateRecord(req.body, ["id"]);
+    res.json(found(await table.remove(id)));
+  });
+}
 
-app.post("/getTeacherInfo", async function (req, res) {
-  let reqBody = req.body;
-  console.log("Request received to get Teacher Info");
-  let data = await readTeacherInfo(reqBody.id);
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-app.post("/addTeacher", async function (req, res) {
-  let reqBody = req.body;
-  console.log(
-    "Request received to add teacher. Req body: " + JSON.stringify(reqBody)
-  );
-  let data = await addTeacher(reqBody.id, reqBody.name, reqBody.age);
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-app.post("/editTeacher", async function (req, res) {
-  let reqBody = req.body;
-  console.log(
-    "Request received to update teacher. Req body: " + JSON.stringify(reqBody)
-  );
-  let data = await updateTeacher(reqBody.name,reqBody.age,reqBody.id);
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-app.post("/deleteTeacher", async function (req, res) {
-  let reqBody = req.body;
-  console.log(
-    "Request received to delete teacher. Req body: " + JSON.stringify(reqBody)
-  );
-  let data = await deleteTeacher(reqBody.id);
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-// ============== Student Related endpoints ==============
-
-app.get("/listStudents", async function (req, res) {
-  console.log("Request received to list students");
-  let data = await readStudents();
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-app.post("/getStudentInfo", async function (req, res) {
-  let reqBody = req.body;
-  console.log("Request received to get Student Info");
-  let data = await readStudentInfo(reqBody.id);
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-app.post("/addStudent", async function (req, res) {
-  let reqBody = req.body;
-  console.log(
-    "Request received to add student. Req body: " + JSON.stringify(reqBody)
-  );
-  let data = await addStudent(
-    reqBody.id,
-    reqBody.name,
-    reqBody.age,
-    reqBody.hometown
-  );
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-app.post("/deleteStudent", async function (req, res) {
-  let reqBody = req.body;
-  console.log(
-    "Request received to delete student. Req body: " + JSON.stringify(reqBody)
-  );
-  let data = await deleteStudent(reqBody.id);
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
-
-app.post("/editStudent", async function (req, res) {
-  let reqBody = req.body;
-  console.log(
-    "Request received to update Student. Req body: " + JSON.stringify(reqBody)
-  );
-  let data = await updateStudent(reqBody.name,reqBody.age,reqBody.hometown,reqBody.id);
-
-  res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify(data));
-});
+app.use((req, res) => sendError(res, 404, "NOT_FOUND", "Endpoint not found."));
+app.use(handleError);
 
 module.exports = app;
