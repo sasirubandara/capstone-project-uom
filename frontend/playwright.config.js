@@ -7,6 +7,7 @@ if (process.env.NO_COLOR) {
 }
 module.exports = defineConfig({
   testDir: './test',
+  forbidOnly: !!process.env.CI,
   workers: 1, // All scenarios share the in-memory test database.
   use: {
     baseURL: 'http://127.0.0.1:4401',

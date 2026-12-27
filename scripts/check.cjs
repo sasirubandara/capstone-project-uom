@@ -8,8 +8,8 @@ const deprecations = spawnSync(process.execPath, [join(__dirname, 'check-depreca
 if (deprecations.error) throw deprecations.error;
 if (deprecations.status !== 0) process.exit(deprecations.status ?? 1);
 for (const [cwd, commands] of [
-  [root, ['ci', 'audit', 'ls --all', 'test']],
-  [frontend, ['ci', 'audit', 'ls --all', 'run lint', 'test',
+  [root, ['ci', 'audit --audit-level=low', 'ls --all', 'run test:coverage']],
+  [frontend, ['ci', 'audit --audit-level=low', 'ls --all', 'run lint', 'run test:coverage',
     'run build -- --configuration production', 'run e2e']]
 ]) {
   for (const command of commands) {

@@ -8,26 +8,42 @@ Manage student and teacher records in a full-stack school directory. Search by n
 
 **Angular 22 · TypeScript 6 · Node.js 24 · Express 5 · Knex · SQLite**
 
-[53 automated tests](#testing-and-continuous-integration) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
+[85 automated tests](#testing-and-continuous-integration) · [Local setup](#try-it-locally) · [Architecture](#how-a-record-moves-through-the-application) · [CI workflow](.github/workflows/ci.yml)
 
 **Capstone implementation by [Sasiru Bandara](https://github.com/sasirubandara)** · [OpenUOM starter project and tasks](https://github.com/OpenUOM/Capstone-Project-Tasks) · [Course notes](docs/README.md)
 
 ## Testing and continuous integration
 
-The suite contains **53 automated tests**: 45 existing tests plus 8 frontend usability and accessibility regressions. The badge above shows the latest CI status on `main`.
+The suite contains **85 automated tests**: all 53 Phase 07 tests plus 32 new Phase 08 regression tests. The badge above shows the latest CI status on `main`.
 
 | Suite | Passed | What it checks |
 | --- | ---: | --- |
 | [API](backend/test/test.js) | 11 | Node's test runner and Supertest exercise record operations and lookups against in-memory SQLite. |
 | [API security](backend/test/security.test.js) | 12 | Validates request contracts, safe errors, headers, duplicate IDs and database integrity. |
-| [Angular](frontend/src/app) | 11 | Vitest checks components, the router outlet and the HTTP service. |
+| [API regressions](backend/test/regression.test.js) | 8 | Boundary values, competing requests, record isolation, literal text, request encoding and rejected edits. |
+| [Angular](frontend/src/app) | 31 | Vitest checks components, the router outlet, HTTP contracts, validation, state transitions and notices. |
 | [Browser CRUD](frontend/test/records.spec.js) | 8 | Playwright adds, edits, confirms deletion and searches both record types in Chromium. |
-| [Browser usability](frontend/test/usability.spec.js) | 8 | Form validation, duplicate-ID feedback, refresh-safe editing, search, retry, mobile layout, keyboard interaction and loading/saving states. |
+| [Browser usability](frontend/test/usability.spec.js) | 12 | Form validation, duplicate-ID feedback, refresh-safe editing, search, retry, mobile layout, keyboard interaction, loading/saving states, mutation failure recovery, empty directories and safe text rendering. |
 | [Proxy](scripts/npm.test.cjs) | 3 | The npm launcher preserves existing settings and translates unsupported proxy aliases. |
 
-GitHub Actions runs on pushes and pull requests. You can also [start a run manually](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml). Each run installs both locked dependency trees, checks them with `npm ls --all`, checks committed lockfile deprecation metadata, runs `npm audit` at the low severity threshold, checks ESLint and TypeScript, and builds the production client.
+GitHub Actions runs on pushes and pull requests. You can also [start a run manually](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml). Each run installs both locked dependency trees, checks them with `npm ls --all`, checks committed lockfile deprecation metadata, runs `npm audit` at the low severity threshold, checks ESLint and both application and test TypeScript projects, enforces coverage thresholds, builds the production client and verifies that tracked files remain unchanged.
 
-The workflow uses Ubuntu 24.04 and Node.js 24 with read-only repository access. Both actions are pinned to commit hashes. The npm cache key includes both lockfiles.
+The workflow uses Ubuntu 24.04 and Node.js 24 with read-only repository access. All actions are pinned to commit hashes. The npm cache key includes both lockfiles.
+
+### Coverage and quality gates
+
+The required CI job enforces aggregate coverage minimums, measured by the Node test runner for backend modules and by Vitest's V8 provider for Angular application TypeScript. These are initial regression guards, not a claim that every possible behavior is tested.
+
+| Coverage metric | Backend minimum | Angular minimum |
+| --- | ---: | ---: |
+| Lines | 95% | 90% |
+| Branches | 90% | 80% |
+| Functions | 90% | 90% |
+| Statements | — | 90% |
+
+Backend coverage includes the API, validation, record queries, SQLite adapter and database configuration under `backend/*.js`; it excludes the process entry point, fixtures, migrations and test helpers. Angular coverage includes application TypeScript under `src/app/` and excludes test files. Playwright exercises the integrated application separately; its browser coverage is not combined with either unit-test metric.
+
+The backend report appears in CI logs. The Angular HTML report, LCOV file and JSON summary are generated under `frontend/coverage/capstone-frontend/`. CI uploads both suites' reports as the **test-coverage** artifact, retained for 14 days. Coverage output is ignored by Git.
 
 ### Merging into `main`
 
@@ -35,7 +51,7 @@ Every change to `main` goes through a pull request, including changes from repos
 
 1. Push your changes to a feature branch and open a pull request against `main`.
 2. Keep the branch up to date with `main`. If another change lands first, update your branch and let CI run again.
-3. Wait for **Tests and engineering checks** from GitHub Actions. This required job covers all 53 tests and the engineering checks above. GitHub blocks merging while the check is pending or failing.
+3. Wait for **Tests and engineering checks** from GitHub Actions. This required job covers all 85 tests and the engineering checks above. GitHub blocks merging while the check is pending or failing.
 
 If a check fails, open the failed step in the pull request’s **Checks** tab, fix the issue and push to the same branch. Administrators cannot bypass these requirements.
 
@@ -97,7 +113,7 @@ API errors have a consistent JSON shape, e.g. `{"error":{"code":"RECORD_NOT_FOUN
 
 The backend does not log record payloads or raw SQL errors. API responses include no-store caching, MIME-sniffing and framing protections, a restrictive API CSP, a same-origin resource policy, and a no-referrer policy. Express fingerprinting and ETags are disabled. These are API-level protections, not a substitute for authentication, authorization, HTTPS, rate limiting or a deployment security review. The test-only reset endpoint remains restricted to the isolated browser-test process.
 
-## Run all 53 tests locally
+## Run all 85 tests locally
 
 From the repository root, install Chromium once after completing the setup above. You can also set `CHROMIUM_PATH` to an existing executable.
 
@@ -105,7 +121,7 @@ From the repository root, install Chromium once after completing the setup above
 node scripts/npm.cjs --prefix frontend exec -- playwright install chromium
 ```
 
-Run both commands below. The first runs the three proxy tests. The second reinstalls dependencies, audits both packages, checks the full dependency trees and committed lockfile deprecation metadata, runs lint and type checks, builds the production client and runs the other 50 tests.
+Run both commands below. The first runs the three proxy tests. The second reinstalls dependencies, audits both packages, checks the full dependency trees and committed lockfile deprecation metadata, runs lint and type checks, enforces coverage thresholds, builds the production client and runs the other 82 tests.
 
 ```sh
 node --test scripts/npm.test.cjs
@@ -118,8 +134,10 @@ Playwright starts its own API on port 3000 and Angular server on port 4401. Its 
 
 | Working directory | Command | Purpose |
 | --- | --- | --- |
-| Project root | `npm test` | API and security regression tests |
+| Project root | `npm test` | API, security and additional regression tests |
+| Project root | `npm run test:coverage` | Backend V8 coverage and minimum thresholds |
 | `frontend/` | `npm test` | Angular unit tests |
+| `frontend/` | `npm run test:coverage` | Angular V8 coverage reports and minimum thresholds |
 | `frontend/` | `npm run e2e` | Chromium workflows |
 | `frontend/` | `npm run lint` | ESLint and TypeScript |
 | `frontend/` | `npm run build -- --configuration production` | Production build |
@@ -136,7 +154,7 @@ The [SQLite adapter](backend/sqlite.js) uses the Knex SQLite dialect. Knex is pi
 
 The Angular 22 application uses modern Angular build tooling. Angular framework, compiler, CLI, build tooling and TypeScript are upgraded together to keep their peer dependencies compatible. The previous icon-only actions were replaced with labelled text controls; the unused Font Awesome packages were removed. The migration retains the existing eager change detection and template/type-checking settings. The frontend explicitly allows the install scripts for esbuild, LMDB, msgpackr-extract and Parcel's watcher.
 
-The previous frontend security overrides are no longer necessary with the updated lockfile.
+The previous frontend security overrides are no longer necessary with the updated lockfile. The backend uses Express’s built-in JSON middleware rather than declaring the same parser as a separate direct dependency; its transitive dependency remains locked through Express.
 
 ### Tracked upstream deprecation
 
@@ -146,7 +164,7 @@ The [lockfile deprecation check](scripts/check-deprecations.cjs) reports this sp
 
 Dependabot checks the backend, frontend and GitHub Actions weekly. The [Dependabot configuration](.github/dependabot.yml) groups Angular framework and build tooling, TypeScript, RxJS, tslib and Zone.js (and retains the Font Awesome matching pattern if the integration is ever restored). Angular-related security updates have a separate group. The compatible TypeScript range shared by Angular 22 and the current TypeScript ESLint parser is 6.0.x, so routine TypeScript version updates are limited to patches. Revisit that rule when both toolchains support a newer compiler. Security fixes still require urgent review, including coordinated upgrades if needed.
 
-Vitest 5 and jsdom 31 power the Angular unit tests. Vitest and jsdom receive separate pull requests at every version level so each unit-test tool can be evaluated independently. Other frontend minor and patch updates remain grouped, and unrelated major updates remain individual. Review peer dependency constraints, migrations and required CI checks before merging.
+Vitest 5 and jsdom 31 power the Angular unit tests. The Vitest runner and its exact-version V8 coverage provider are grouped for coordinated version and security updates. jsdom receives separate pull requests at every version level so it can be evaluated independently. Other frontend minor and patch updates remain grouped, and unrelated major updates remain individual. Review peer dependency constraints, migrations and required CI checks before merging.
 
 Run `npm audit` separately in the repository root and in `frontend/` to check both lockfiles, including development dependencies.
 

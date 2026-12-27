@@ -50,11 +50,18 @@ updates:
           - "rxjs"
           - "tslib"
           - "zone.js"
+      # The V8 provider has an exact Vitest peer dependency. Upgrade them together.
+      vitest-stack:
+        applies-to: version-updates
+        patterns: ["vitest", "@vitest/coverage-v8"]
+      vitest-stack-security:
+        applies-to: security-updates
+        patterns: ["vitest", "@vitest/coverage-v8"]
       frontend-minor-and-patch:
         applies-to: version-updates
         patterns: ["*"]
-        # Test-tool upgrades must be reviewed individually at every SemVer level.
-        exclude-patterns: ["vitest", "jsdom"]
+        # Keep Vitest and its provider separate from jsdom and other dependencies.
+        exclude-patterns: ["vitest", "@vitest/coverage-v8", "jsdom"]
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
