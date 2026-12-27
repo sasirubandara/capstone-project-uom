@@ -20,7 +20,37 @@ updates:
       time: "09:00"
       timezone: "Asia/Colombo"
     groups:
+      # Match the coupled Angular stack before the general frontend group.
+      # Omitting update-types includes major, minor and patch version updates.
+      angular-stack:
+        applies-to: version-updates
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+          - "@schematics/angular"
+          - "@fortawesome/*"
+          - "typescript"
+          - "rxjs"
+          - "tslib"
+          - "zone.js"
+          - "vitest"
+          - "jsdom"
+      # Keep Angular-related security fixes grouped separately.
+      angular-stack-security:
+        applies-to: security-updates
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+          - "@schematics/angular"
+          - "@fortawesome/*"
+          - "typescript"
+          - "rxjs"
+          - "tslib"
+          - "zone.js"
+          - "vitest"
+          - "jsdom"
       frontend-minor-and-patch:
+        applies-to: version-updates
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
