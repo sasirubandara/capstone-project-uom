@@ -9,12 +9,12 @@ import { TeacherTableComponent } from './components/teacher-table/teacher-table.
 
 
 const routes: Routes = [
-  { path: '', component: TeacherTableComponent },
-  { path: 'student', component: StudentTableComponent },
-  { path: 'addTeacher', component: AddNewTeacherComponent },
-  { path: 'addStudent', component: AddNewStudentComponent },
-  { path: 'editStudent', component: EditStudentComponent },
-  { path: 'editTeacher', component: EditTeacherComponent }
+  { path: '', title: 'Teachers | School Records', component: TeacherTableComponent },
+  { path: 'student', title: 'Students | School Records', component: StudentTableComponent },
+  { path: 'addTeacher', title: 'Add Teacher | School Records', component: AddNewTeacherComponent },
+  { path: 'addStudent', title: 'Add Student | School Records', component: AddNewStudentComponent },
+  { path: 'editStudent', title: 'Edit Student | School Records', component: EditStudentComponent },
+  { path: 'editTeacher', title: 'Edit Teacher | School Records', component: EditTeacherComponent }
 ];
 
 @NgModule({

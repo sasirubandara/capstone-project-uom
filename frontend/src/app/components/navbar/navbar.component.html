@@ -1,21 +1,13 @@
-<div class="navbar-container">
-    <div class="logo-container">
-        <strong style="color: white">School Records</strong>
-    </div>
-  
-    <div class="links-container">
-        <a routerLink="" [ngClass]="{bold : title=='Teachers'}">Teachers</a>
-        <p>|</p>
-        <a routerLink="student" [ngClass]="{bold : title=='Students'}">Students</a>
-    </div>
-    <div class="blank-space"></div>
-</div>
-<div class="info-container">
-    <div class="logo-container">
-        <p class="info-text">{{title}}</p>
-    </div>
-    <div class="blank-space"></div>
-    <div class="links-container">
-    </div>
-
-</div>
+<a class="skip-link" href="#main-content" (click)="skipToContent($event)">Skip to main content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/">
+      <span class="brand-name">School Records</span>
+      <span class="brand-context">UoM Capstone</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Teachers</a>
+      <a routerLink="/student" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Students</a>
+    </nav>
+  </div>
+</header>

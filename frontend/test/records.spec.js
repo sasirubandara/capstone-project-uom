@@ -39,6 +39,7 @@ for (const [type, path, id, name, query] of [
 
     test('delete', async ({ page }) => {
       await page.locator('#' + type + '-delete-' + id).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Delete ' + type, exact: true }).click();
       await expect(page.locator(table + ' tr')).toHaveCount(3);
       await expect(page.locator(table)).not.toContainText(name);
     });

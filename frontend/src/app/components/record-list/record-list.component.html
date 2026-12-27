@@ -1,0 +1,86 @@
+<app-navbar></app-navbar>
+<main id="main-content" tabindex="-1" class="page-shell">
+  <div class="page-heading">
+    <div>
+      <h1>{{ title }}</h1>
+      <p class="muted">Manage {{ kind }} records in the school directory.</p>
+    </div>
+    <button type="button" class="button primary" (click)="add()">Add New {{ label }}</button>
+  </div>
+
+  <section class="panel" [attr.aria-labelledby]="kind + '-records-heading'">
+    <div class="panel-toolbar">
+      <div>
+        <h2 [id]="kind + '-records-heading'">{{ label }} records</h2>
+        <p class="muted small" role="status" aria-atomic="true">
+          @if (loading) { Loading records… }
+          @else if (loadError) { Records unavailable }
+          @else { {{ filteredRecords.length }} of {{ records.length }} records }
+        </p>
+      </div>
+      <div class="search-field">
+        <label [for]="kind + '-search'">Search by name</label>
+        <input #searchInput [id]="kind + '-search'" type="search" placeholder="Enter a name" [(ngModel)]="query">
+      </div>
+    </div>
+
+    @if (notice) { <p class="message success" role="status">{{ notice }}</p> }
+    @if (error) { <p class="message error" role="alert">{{ error }}</p> }
+    @if (deleting) { <p class="message neutral" role="status">Deleting record…</p> }
+
+    @if (loadError) {
+      <div class="empty-state">
+        <p role="alert">{{ loadError }}</p>
+        <button type="button" class="button secondary" (click)="load()">Retry</button>
+      </div>
+    } @else {
+      <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="title + ' table, scroll horizontally if needed'" [attr.aria-busy]="loading">
+        <table [id]="kind + '-table'">
+          <caption class="sr-only">{{ title }} in the school directory</caption>
+          <thead><tr>
+            <th scope="col">Name</th>
+            <th scope="col">{{ kind === 'teacher' ? 'Staff ID' : 'Student ID' }}</th>
+            <th scope="col">Estimated birth year</th>
+            @if (kind === 'student') { <th scope="col">Hometown</th> }
+            <th scope="col">Actions</th>
+          </tr></thead>
+          <tbody>
+            @for (record of filteredRecords; track record.id) {
+              <tr>
+                <td class="record-name">{{ record.name }}</td>
+                <td>{{ record.id }}</td>
+                <td>{{ currentYear - record.age }}</td>
+                @if (kind === 'student') { <td>{{ record.hometown }}</td> }
+                <td><div class="row-actions">
+                  <button type="button" class="button secondary compact" [id]="kind + '-edit-' + record.id" [attr.aria-label]="'Edit ' + record.name" (click)="edit(record)" [disabled]="deleting">Edit</button>
+                  <button type="button" class="button danger-outline compact" [id]="kind + '-delete-' + record.id" [attr.aria-label]="'Delete ' + record.name" (click)="askDelete(record)" [disabled]="deleting">Delete</button>
+                </div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (!loading && filteredRecords.length === 0) {
+        <div class="empty-state">
+          @if (query.trim()) {
+            <p>No records match your search.</p>
+            <button type="button" class="button secondary" (click)="query = ''; searchInput.focus()">Clear search</button>
+          } @else {
+            <p>No {{ kind }} records yet.</p>
+            <button type="button" class="button secondary" (click)="add()">Add a {{ kind }}</button>
+          }
+        </div>
+      }
+    }
+  </section>
+  <p class="footnote">Birth years are estimates based on recorded age.</p>
+
+  <dialog #deleteDialog class="confirm-dialog" aria-labelledby="delete-title" aria-describedby="delete-description" (close)="pendingDelete = null">
+    <h2 id="delete-title">Delete {{ kind }}?</h2>
+    <p id="delete-description">Delete the record for <strong>{{ pendingDelete?.name }}</strong>? This cannot be undone.</p>
+    <div class="form-actions">
+      <button type="button" class="button secondary" autofocus (click)="cancelDelete()">Cancel</button>
+      <button type="button" class="button danger" (click)="confirmDelete()">Delete {{ kind }}</button>
+    </div>
+  </dialog>
+</main>
