@@ -10,7 +10,7 @@ if (deprecations.status !== 0) process.exit(deprecations.status ?? 1);
 for (const [cwd, commands] of [
   [root, ['ci', 'audit --audit-level=low', 'ls --all', 'run test:coverage']],
   [frontend, ['ci', 'audit --audit-level=low', 'ls --all', 'run lint', 'run test:coverage',
-    'run build -- --configuration production', 'run e2e']]
+    'run build -- --configuration production', 'run e2e', 'run test:deployment']]
 ]) {
   for (const command of commands) {
     console.log(`\n[${cwd === root ? 'backend' : 'frontend'}] npm ${command}`);

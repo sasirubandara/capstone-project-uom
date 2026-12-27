@@ -36,6 +36,19 @@ if (process.env.NODE_ENV === "test") {
   });
 }
 
+// A readiness probe verifies that both record tables are accessible, without
+// returning database paths, schema details, credentials or record data.
+app.get("/health", async (req, res) => {
+  try {
+    const db = require("./db-config");
+    await db("teacher").select("id").limit(0);
+    await db("student").select("id").limit(0);
+    res.json({ status: "ok" });
+  } catch {
+    res.status(503).json({ status: "unavailable" });
+  }
+});
+
 function found(value) {
   if (!value || (Array.isArray(value) && value.length === 0)) {
     throw new ApiError(404, "RECORD_NOT_FOUND", "Record not found.");
