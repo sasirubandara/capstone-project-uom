@@ -12,9 +12,22 @@ I built this directory in 2022 for the University of Moratuwa’s Trainee Full-S
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [API reference](docs/api.md) · [Deployment](docs/deployment.md) · [Engineering checks](docs/engineering.md) · [Changelog](CHANGELOG.md) · [Release v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)
 
+## Interface preview
+
 ![School Information System student directory showing five fictional sample records, name search and edit/delete actions](docs/screenshots/student-directory.png)
 
-*Actual optimized application captured in Chromium with deliberately fictional demo records.*
+*The directory and editor use fictional student records. Screenshots were captured in Chromium.*
+
+<details>
+<summary>Compare the student editor on desktop and mobile</summary>
+
+| Desktop · 1280 px | Mobile · 390 px |
+| --- | --- |
+| [![Student editor on a desktop screen](docs/screenshots/student-editor.png)](docs/screenshots/student-editor.png) | [![Student editor on a phone screen](docs/screenshots/mobile-editor.png)](docs/screenshots/mobile-editor.png) |
+
+Select either screenshot to view it at full size.
+
+</details>
 
 ## What the application does
 
@@ -23,8 +36,6 @@ I built this directory in 2022 for the University of Moratuwa’s Trainee Full-S
 - **Reliable data handling:** parameterized queries, validation at the API boundary, duplicate-ID conflict handling, non-destructive migrations and persistent storage.
 - **Deployment readiness:** single-origin optimized build, environment configuration, health endpoint and non-root Docker Compose runtime with a persistent volume.
 - **Engineering workflow:** automated tests, enforced coverage gates, dependency audits, Dependabot and protected `main` with required CI.
-
-[Desktop edit form](docs/screenshots/student-editor.png) · [Mobile edit form](docs/screenshots/mobile-editor.png)
 
 ## Architecture
 
