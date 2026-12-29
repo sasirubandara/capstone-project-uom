@@ -2,15 +2,15 @@
 
 [![CI](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sasirubandara/capstone-project-uom/actions/workflows/ci.yml)
 
-**A full-stack school directory | University of Moratuwa · Trainee Full-Stack Developer Programme**
+Search, add and edit student and teacher records in a local school directory. The Angular interface calls an Express API that validates records and saves them in SQLite. Use fictional data for the demo.
 
-Capstone coursework originally completed in 2022 and modernized for the 2026 portfolio edition by [Sasiru Bandara](https://github.com/sasirubandara). The application manages student and teacher records with a responsive Angular interface, a validated JSON API, and persistent SQLite storage.
+I built this directory in 2022 for the University of Moratuwa’s Trainee Full-Stack Developer Programme. In 2026, I modernized it with a responsive interface, automated browser tests and a Docker setup.
 
 **Angular 22 · TypeScript 6 · Node.js 24 · Express 5 · Knex · SQLite**
 
-**Project status: Completed — maintenance mode.** The 2026 portfolio modernization is complete and [v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0) is published. No further feature development is planned for the current educational scope.
+[Completed project · Maintenance mode](#maintenance) · [Sasiru Bandara](https://github.com/sasirubandara)
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [API reference](docs/api.md) · [Deployment](docs/deployment.md) · [Engineering checks](docs/engineering.md) · [Changelog](CHANGELOG.md) · [Maintenance](#maintenance) · [Release v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)
+[Quick start](#quick-start) · [Architecture](#architecture) · [API reference](docs/api.md) · [Deployment](docs/deployment.md) · [Engineering checks](docs/engineering.md) · [Changelog](CHANGELOG.md) · [Release v1.0.0](https://github.com/sasirubandara/capstone-project-uom/releases/tag/v1.0.0)
 
 ![School Information System student directory showing five fictional sample records, name search and edit/delete actions](docs/screenshots/student-directory.png)
 
